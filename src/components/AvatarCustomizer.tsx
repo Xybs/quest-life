@@ -2,7 +2,7 @@ import React from 'react';
 import { useAvatar } from '@/hooks/useAvatar';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import PixelAvatar from '@/components/PixelAvatar';
+import PixelAvatarLayered from '@/components/PixelAvatarLayered';
 import { CHARACTER_CLASSES } from '@/types/database';
 import { useNavigate } from 'react-router-dom';
 
@@ -32,12 +32,17 @@ const AvatarCustomizer: React.FC<AvatarCustomizerProps> = ({ compact = false }) 
   if (compact) {
     return (
       <div className="flex items-center gap-4">
-        <PixelAvatar
-          bodyColor={avatar.body_color}
-          shirtColor={avatar.shirt_color}
-          pantsColor={avatar.pants_color}
-          shorts={avatar.shorts}
-          shoesColor={avatar.shoes_color}
+        <PixelAvatarLayered
+          gender={avatar.gender || 'Masculino'}
+          baseId={avatar.base_id || 'base_m_01'}
+          hairId={avatar.hair_id || 'hair_m_01'}
+          topId={avatar.top_id || 'top_01'}
+          bottomId={avatar.bottom_id || 'pants_01'}
+          bootsId={avatar.boots_id || 'boots_01'}
+          paletteSkin={avatar.palette_skin || 'skin_01'}
+          paletteTop={avatar.palette_top || 'top_pal_01'}
+          paletteBottom={avatar.palette_bottom || 'bottom_pal_01'}
+          paletteBoots={avatar.palette_boots || 'boots_pal_01'}
           backgroundColor={avatar.background_color}
           size="sm"
         />
@@ -58,12 +63,17 @@ const AvatarCustomizer: React.FC<AvatarCustomizerProps> = ({ compact = false }) 
       </h3>
       
       <div className="flex flex-col md:flex-row gap-6 items-center">
-        <PixelAvatar
-          bodyColor={avatar.body_color}
-          shirtColor={avatar.shirt_color}
-          pantsColor={avatar.pants_color}
-          shorts={avatar.shorts}
-          shoesColor={avatar.shoes_color}
+        <PixelAvatarLayered
+          gender={avatar.gender || 'Masculino'}
+          baseId={avatar.base_id || 'base_m_01'}
+          hairId={avatar.hair_id || 'hair_m_01'}
+          topId={avatar.top_id || 'top_01'}
+          bottomId={avatar.bottom_id || 'pants_01'}
+          bootsId={avatar.boots_id || 'boots_01'}
+          paletteSkin={avatar.palette_skin || 'skin_01'}
+          paletteTop={avatar.palette_top || 'top_pal_01'}
+          paletteBottom={avatar.palette_bottom || 'bottom_pal_01'}
+          paletteBoots={avatar.palette_boots || 'boots_pal_01'}
           backgroundColor={avatar.background_color}
           size="lg"
         />
