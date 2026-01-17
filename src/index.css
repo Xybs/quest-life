@@ -51,9 +51,9 @@
     --level-badge: 280 60% 55%;
     --level-badge-glow: 280 80% 65%;
 
-    /* Shards - cyan/teal crystal theme */
-    --shard: 185 70% 50%;
-    --shard-foreground: 220 20% 8%;
+    /* Shards - red crystal/mineral theme */
+    --shard: 0 75% 55%;
+    --shard-foreground: 60 9% 94%;
 
     /* Difficulty colors */
     --difficulty-easy: 160 84% 39%;
