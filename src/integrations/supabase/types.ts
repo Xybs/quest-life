@@ -52,6 +52,95 @@ export type Database = {
           },
         ]
       }
+      habit_logs: {
+        Row: {
+          completed: boolean
+          completed_at: string | null
+          created_at: string
+          current_count: number
+          habit_id: string
+          id: string
+          log_date: string
+          user_id: string
+        }
+        Insert: {
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          current_count?: number
+          habit_id: string
+          id?: string
+          log_date?: string
+          user_id: string
+        }
+        Update: {
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          current_count?: number
+          habit_id?: string
+          id?: string
+          log_date?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "habit_logs_habit_id_fkey"
+            columns: ["habit_id"]
+            isOneToOne: false
+            referencedRelation: "habits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "habit_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      habits: {
+        Row: {
+          created_at: string
+          description: string | null
+          frequency: Database["public"]["Enums"]["habit_frequency"]
+          id: string
+          target_count: number
+          title: string
+          user_id: string
+          xp_reward: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          frequency?: Database["public"]["Enums"]["habit_frequency"]
+          id?: string
+          target_count?: number
+          title: string
+          user_id: string
+          xp_reward?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          frequency?: Database["public"]["Enums"]["habit_frequency"]
+          id?: string
+          target_count?: number
+          title?: string
+          user_id?: string
+          xp_reward?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "habits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar: string | null
@@ -59,6 +148,7 @@ export type Database = {
           id: string
           level: number
           name: string
+          shards: number
           xp: number
         }
         Insert: {
@@ -67,6 +157,7 @@ export type Database = {
           id: string
           level?: number
           name: string
+          shards?: number
           xp?: number
         }
         Update: {
@@ -75,9 +166,84 @@ export type Database = {
           id?: string
           level?: number
           name?: string
+          shards?: number
           xp?: number
         }
         Relationships: []
+      }
+      reward_claims: {
+        Row: {
+          claimed_at: string
+          id: string
+          reward_id: string
+          shards_spent: number
+          user_id: string
+        }
+        Insert: {
+          claimed_at?: string
+          id?: string
+          reward_id: string
+          shards_spent: number
+          user_id: string
+        }
+        Update: {
+          claimed_at?: string
+          id?: string
+          reward_id?: string
+          shards_spent?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reward_claims_reward_id_fkey"
+            columns: ["reward_id"]
+            isOneToOne: false
+            referencedRelation: "rewards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reward_claims_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rewards: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          shard_cost: number
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          shard_cost?: number
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          shard_cost?: number
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rewards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       tasks: {
         Row: {
@@ -141,12 +307,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_reward: { Args: { p_reward_id: string }; Returns: Json }
       complete_task: { Args: { task_id: string }; Returns: Json }
+      increment_habit: { Args: { p_habit_id: string }; Returns: Json }
       reset_daily_tasks: { Args: never; Returns: undefined }
     }
     Enums: {
       goal_category: "Pessoal" | "Profissional"
       goal_status: "Ativa" | "Concluída"
+      habit_frequency: "Diário" | "Semanal"
       task_difficulty: "Fácil" | "Média" | "Difícil"
       task_status: "Pendente" | "Concluída"
       task_type: "Única" | "Diária" | "Semanal"
@@ -279,6 +448,7 @@ export const Constants = {
     Enums: {
       goal_category: ["Pessoal", "Profissional"],
       goal_status: ["Ativa", "Concluída"],
+      habit_frequency: ["Diário", "Semanal"],
       task_difficulty: ["Fácil", "Média", "Difícil"],
       task_status: ["Pendente", "Concluída"],
       task_type: ["Única", "Diária", "Semanal"],

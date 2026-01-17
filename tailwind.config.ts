@@ -66,6 +66,10 @@ export default {
           DEFAULT: "hsl(var(--level-badge))",
           glow: "hsl(var(--level-badge-glow))",
         },
+        shard: {
+          DEFAULT: "hsl(var(--shard))",
+          foreground: "hsl(var(--shard-foreground))",
+        },
         difficulty: {
           easy: "hsl(var(--difficulty-easy))",
           medium: "hsl(var(--difficulty-medium))",
