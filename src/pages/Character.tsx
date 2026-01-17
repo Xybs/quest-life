@@ -3,16 +3,19 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAvatar } from '@/hooks/useAvatar';
 import Navigation from '@/components/Navigation';
-import PixelAvatar from '@/components/PixelAvatar';
-import PixelAvatarRPG from '@/components/PixelAvatarRPG';
-import PixelAvatarFF from '@/components/PixelAvatarFF';
-import ColorPicker from '@/components/ColorPicker';
+import PixelAvatarLayered, {
+  SKIN_PALETTES,
+  TOP_PALETTES,
+  BOTTOM_PALETTES,
+  BOOTS_PALETTES,
+  HAIR_OPTIONS,
+  HAIR_COLORS,
+} from '@/components/PixelAvatarLayered';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Loader2, Save, Sword, Shield, Heart, Lock } from 'lucide-react';
-import { CharacterClass, CHARACTER_CLASSES } from '@/types/database';
+import { Loader2, Save, Sword, Shield, Heart, Lock, User, Shirt, Palette } from 'lucide-react';
+import { CharacterClass, CHARACTER_CLASSES, AvatarGender } from '@/types/database';
 
 const Character: React.FC = () => {
   const { user, profile, loading: authLoading } = useAuth();
@@ -20,13 +23,19 @@ const Character: React.FC = () => {
 
   // Local state for form
   const [localAvatar, setLocalAvatar] = useState({
-    body_color: '#c68642',
-    shirt_color: '#3b82f6',
-    pants_color: '#1f2937',
-    shorts: false,
-    shoes_color: '#111827',
+    gender: 'Masculino' as AvatarGender,
+    base_id: 'base_m_01',
+    hair_id: 'hair_m_01',
+    top_id: 'top_01',
+    bottom_id: 'pants_01',
+    boots_id: 'boots_01',
+    palette_skin: 'skin_01',
+    palette_top: 'top_pal_01',
+    palette_bottom: 'bottom_pal_01',
+    palette_boots: 'boots_pal_01',
     background_color: '#0ea5e9',
   });
+  const [hairColor, setHairColor] = useState('#4a3728');
   const [localClass, setLocalClass] = useState<CharacterClass>('Dano');
   const [hasChanges, setHasChanges] = useState(false);
 
@@ -34,12 +43,17 @@ const Character: React.FC = () => {
   useEffect(() => {
     if (avatar) {
       setLocalAvatar({
-        body_color: avatar.body_color,
-        shirt_color: avatar.shirt_color,
-        pants_color: avatar.pants_color,
-        shorts: avatar.shorts,
-        shoes_color: avatar.shoes_color,
-        background_color: avatar.background_color,
+        gender: avatar.gender || 'Masculino',
+        base_id: avatar.base_id || 'base_m_01',
+        hair_id: avatar.hair_id || 'hair_m_01',
+        top_id: avatar.top_id || 'top_01',
+        bottom_id: avatar.bottom_id || 'pants_01',
+        boots_id: avatar.boots_id || 'boots_01',
+        palette_skin: avatar.palette_skin || 'skin_01',
+        palette_top: avatar.palette_top || 'top_pal_01',
+        palette_bottom: avatar.palette_bottom || 'bottom_pal_01',
+        palette_boots: avatar.palette_boots || 'boots_pal_01',
+        background_color: avatar.background_color || '#0ea5e9',
       });
     }
   }, [avatar]);
@@ -51,16 +65,30 @@ const Character: React.FC = () => {
   // Track changes
   useEffect(() => {
     const avatarChanged = avatar && (
-      localAvatar.body_color !== avatar.body_color ||
-      localAvatar.shirt_color !== avatar.shirt_color ||
-      localAvatar.pants_color !== avatar.pants_color ||
-      localAvatar.shorts !== avatar.shorts ||
-      localAvatar.shoes_color !== avatar.shoes_color ||
+      localAvatar.gender !== avatar.gender ||
+      localAvatar.hair_id !== avatar.hair_id ||
+      localAvatar.bottom_id !== avatar.bottom_id ||
+      localAvatar.palette_skin !== avatar.palette_skin ||
+      localAvatar.palette_top !== avatar.palette_top ||
+      localAvatar.palette_bottom !== avatar.palette_bottom ||
+      localAvatar.palette_boots !== avatar.palette_boots ||
       localAvatar.background_color !== avatar.background_color
     );
     const classChanged = localClass !== characterClass;
-    setHasChanges(avatarChanged || classChanged);
-  }, [localAvatar, localClass, avatar, characterClass]);
+    setHasChanges(!!avatarChanged || classChanged);
+  }, [localAvatar, localClass, avatar, characterClass, hairColor]);
+
+  // Handle gender change - auto-update base and hair
+  const handleGenderChange = (newGender: AvatarGender) => {
+    const baseId = newGender === 'Masculino' ? 'base_m_01' : 'base_f_01';
+    const hairId = newGender === 'Masculino' ? 'hair_m_01' : 'hair_f_01';
+    setLocalAvatar(prev => ({
+      ...prev,
+      gender: newGender,
+      base_id: baseId,
+      hair_id: hairId,
+    }));
+  };
 
   if (authLoading) {
     return (
@@ -81,18 +109,11 @@ const Character: React.FC = () => {
       success = await updateClass(localClass);
     }
     
-    const avatarChanged = avatar && (
-      localAvatar.body_color !== avatar.body_color ||
-      localAvatar.shirt_color !== avatar.shirt_color ||
-      localAvatar.pants_color !== avatar.pants_color ||
-      localAvatar.shorts !== avatar.shorts ||
-      localAvatar.shoes_color !== avatar.shoes_color ||
-      localAvatar.background_color !== avatar.background_color
-    );
-
-    if (avatarChanged) {
-      success = await updateAvatar(localAvatar);
-    }
+    // Update avatar with new fields
+    success = await updateAvatar({
+      ...localAvatar,
+      shorts: localAvatar.bottom_id === 'shorts_01',
+    });
 
     if (success) {
       setHasChanges(false);
@@ -105,6 +126,15 @@ const Character: React.FC = () => {
     'Dano': <Sword className="h-5 w-5" />,
   };
 
+  const backgroundColors = [
+    { id: 'bg_sky', color: '#0ea5e9', name: 'Céu' },
+    { id: 'bg_forest', color: '#166534', name: 'Floresta' },
+    { id: 'bg_sunset', color: '#f97316', name: 'Pôr do Sol' },
+    { id: 'bg_night', color: '#1e1b4b', name: 'Noite' },
+    { id: 'bg_desert', color: '#d97706', name: 'Deserto' },
+    { id: 'bg_castle', color: '#6b7280', name: 'Castelo' },
+  ];
+
   return (
     <div className="min-h-screen pb-8">
       <Navigation />
@@ -116,7 +146,7 @@ const Character: React.FC = () => {
             🎮 Personagem
           </h1>
           <p className="text-muted-foreground">
-            Personalize seu avatar estilo pixel art
+            Personalize seu avatar estilo Final Fantasy
           </p>
         </div>
 
@@ -129,53 +159,25 @@ const Character: React.FC = () => {
             {/* Avatar Preview */}
             <div className="fade-in-up" style={{ animationDelay: '0.1s' }}>
               <div className="glass-card p-6 sticky top-24">
-                <h2 className="text-lg font-semibold mb-4">Comparação de Estilos</h2>
+                <h2 className="text-lg font-semibold mb-4">Preview</h2>
                 
-                <div className="grid grid-cols-3 gap-4 mb-6">
-                  {/* Current Style */}
-                  <div className="text-center">
-                    <p className="text-xs text-muted-foreground mb-2">Minecraft</p>
-                    <PixelAvatar
-                      bodyColor={localAvatar.body_color}
-                      shirtColor={localAvatar.shirt_color}
-                      pantsColor={localAvatar.pants_color}
-                      shorts={localAvatar.shorts}
-                      shoesColor={localAvatar.shoes_color}
-                      backgroundColor={localAvatar.background_color}
-                      size="md"
-                      className="shadow-lg mx-auto"
-                    />
-                  </div>
-
-                  {/* RPG Style */}
-                  <div className="text-center">
-                    <p className="text-xs text-muted-foreground mb-2">RPG 16-bit</p>
-                    <PixelAvatarRPG
-                      bodyColor={localAvatar.body_color}
-                      shirtColor={localAvatar.shirt_color}
-                      pantsColor={localAvatar.pants_color}
-                      shorts={localAvatar.shorts}
-                      shoesColor={localAvatar.shoes_color}
-                      backgroundColor={localAvatar.background_color}
-                      size="md"
-                      className="shadow-lg mx-auto"
-                    />
-                  </div>
-
-                  {/* FF1 Style */}
-                  <div className="text-center">
-                    <p className="text-xs text-muted-foreground mb-2">Final Fantasy</p>
-                    <PixelAvatarFF
-                      bodyColor={localAvatar.body_color}
-                      shirtColor={localAvatar.shirt_color}
-                      pantsColor={localAvatar.pants_color}
-                      shorts={localAvatar.shorts}
-                      shoesColor={localAvatar.shoes_color}
-                      backgroundColor={localAvatar.background_color}
-                      size="lg"
-                      className="shadow-lg mx-auto"
-                    />
-                  </div>
+                <div className="flex justify-center mb-6">
+                  <PixelAvatarLayered
+                    gender={localAvatar.gender}
+                    baseId={localAvatar.base_id}
+                    hairId={localAvatar.hair_id}
+                    topId={localAvatar.top_id}
+                    bottomId={localAvatar.bottom_id}
+                    bootsId={localAvatar.boots_id}
+                    paletteSkin={localAvatar.palette_skin}
+                    paletteTop={localAvatar.palette_top}
+                    paletteBottom={localAvatar.palette_bottom}
+                    paletteBoots={localAvatar.palette_boots}
+                    hairColor={hairColor}
+                    backgroundColor={localAvatar.background_color}
+                    size="xl"
+                    className="shadow-2xl"
+                  />
                 </div>
 
                 {/* Character Info */}
@@ -196,88 +198,237 @@ const Character: React.FC = () => {
 
             {/* Customization Controls */}
             <div className="space-y-6 fade-in-up" style={{ animationDelay: '0.2s' }}>
-              {/* Character Class */}
+              {/* Gender Selection */}
               <div className="glass-card p-6">
-                <h3 className="text-lg font-semibold mb-4">Classe do Personagem</h3>
+                <div className="flex items-center gap-2 mb-4">
+                  <User className="h-5 w-5 text-primary" />
+                  <h3 className="text-lg font-semibold">Gênero</h3>
+                </div>
                 <RadioGroup
-                  value={localClass}
-                  onValueChange={(value) => setLocalClass(value as CharacterClass)}
-                  className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+                  value={localAvatar.gender}
+                  onValueChange={(v) => handleGenderChange(v as AvatarGender)}
+                  className="grid grid-cols-2 gap-3"
                 >
-                  {(Object.keys(CHARACTER_CLASSES) as CharacterClass[]).map((cls) => (
+                  {(['Masculino', 'Feminino'] as AvatarGender[]).map((gender) => (
                     <Label
-                      key={cls}
-                      htmlFor={cls}
-                      className={`flex items-center gap-3 p-4 rounded-lg border-2 cursor-pointer transition-all ${
-                        localClass === cls
+                      key={gender}
+                      htmlFor={gender}
+                      className={`flex items-center justify-center gap-2 p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                        localAvatar.gender === gender
                           ? 'border-primary bg-primary/10'
                           : 'border-border hover:border-primary/50'
                       }`}
                     >
-                      <RadioGroupItem value={cls} id={cls} className="sr-only" />
-                      <div className={`p-2 rounded-lg ${
-                        localClass === cls ? 'bg-primary text-primary-foreground' : 'bg-secondary'
-                      }`}>
-                        {classIcons[cls]}
-                      </div>
-                      <div>
-                        <p className="font-medium">{CHARACTER_CLASSES[cls].name}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {CHARACTER_CLASSES[cls].description}
-                        </p>
-                      </div>
+                      <RadioGroupItem value={gender} id={gender} className="sr-only" />
+                      <span className="text-2xl">{gender === 'Masculino' ? '👨' : '👩'}</span>
+                      <span className="font-medium">{gender}</span>
                     </Label>
                   ))}
                 </RadioGroup>
               </div>
 
-              {/* Colors */}
+              {/* Character Class */}
               <div className="glass-card p-6">
-                <h3 className="text-lg font-semibold mb-4">Cores do Avatar</h3>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <ColorPicker
-                    label="Cor do Corpo"
-                    value={localAvatar.body_color}
-                    onChange={(color) => setLocalAvatar(prev => ({ ...prev, body_color: color }))}
-                  />
-                  <ColorPicker
-                    label="Camiseta"
-                    value={localAvatar.shirt_color}
-                    onChange={(color) => setLocalAvatar(prev => ({ ...prev, shirt_color: color }))}
-                  />
-                  <ColorPicker
-                    label="Calça / Bermuda"
-                    value={localAvatar.pants_color}
-                    onChange={(color) => setLocalAvatar(prev => ({ ...prev, pants_color: color }))}
-                  />
-                  <ColorPicker
-                    label="Calçados"
-                    value={localAvatar.shoes_color}
-                    onChange={(color) => setLocalAvatar(prev => ({ ...prev, shoes_color: color }))}
-                  />
-                  <ColorPicker
-                    label="Fundo"
-                    value={localAvatar.background_color}
-                    onChange={(color) => setLocalAvatar(prev => ({ ...prev, background_color: color }))}
-                  />
-                  
-                  {/* Shorts toggle */}
-                  <div className="flex items-center justify-between p-3 rounded-lg border border-border">
-                    <Label htmlFor="shorts" className="text-sm font-medium cursor-pointer">
-                      Usar Bermuda
+                <div className="flex items-center gap-2 mb-4">
+                  <Sword className="h-5 w-5 text-primary" />
+                  <h3 className="text-lg font-semibold">Classe</h3>
+                </div>
+                <RadioGroup
+                  value={localClass}
+                  onValueChange={(value) => setLocalClass(value as CharacterClass)}
+                  className="grid grid-cols-3 gap-3"
+                >
+                  {(Object.keys(CHARACTER_CLASSES) as CharacterClass[]).map((cls) => (
+                    <Label
+                      key={cls}
+                      htmlFor={`class-${cls}`}
+                      className={`flex flex-col items-center gap-2 p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                        localClass === cls
+                          ? 'border-primary bg-primary/10'
+                          : 'border-border hover:border-primary/50'
+                      }`}
+                    >
+                      <RadioGroupItem value={cls} id={`class-${cls}`} className="sr-only" />
+                      <div className={`p-2 rounded-lg ${
+                        localClass === cls ? 'bg-primary text-primary-foreground' : 'bg-secondary'
+                      }`}>
+                        {classIcons[cls]}
+                      </div>
+                      <span className="text-sm font-medium">{CHARACTER_CLASSES[cls].name}</span>
                     </Label>
-                    <Switch
-                      id="shorts"
-                      checked={localAvatar.shorts}
-                      onCheckedChange={(checked) => setLocalAvatar(prev => ({ ...prev, shorts: checked }))}
+                  ))}
+                </RadioGroup>
+              </div>
+
+              {/* Hair Style & Color */}
+              <div className="glass-card p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <Palette className="h-5 w-5 text-primary" />
+                  <h3 className="text-lg font-semibold">Cabelo</h3>
+                </div>
+                
+                <Label className="text-sm text-muted-foreground mb-2 block">Estilo</Label>
+                <div className="grid grid-cols-3 gap-2 mb-4">
+                  {HAIR_OPTIONS[localAvatar.gender].map((hair) => (
+                    <button
+                      key={hair.id}
+                      onClick={() => setLocalAvatar(prev => ({ ...prev, hair_id: hair.id }))}
+                      className={`p-3 rounded-lg border-2 text-sm transition-all ${
+                        localAvatar.hair_id === hair.id
+                          ? 'border-primary bg-primary/10'
+                          : 'border-border hover:border-primary/50'
+                      }`}
+                    >
+                      {hair.name}
+                    </button>
+                  ))}
+                </div>
+
+                <Label className="text-sm text-muted-foreground mb-2 block">Cor</Label>
+                <div className="grid grid-cols-6 gap-2">
+                  {Object.entries(HAIR_COLORS).map(([id, { name, color }]) => (
+                    <button
+                      key={id}
+                      onClick={() => setHairColor(color)}
+                      title={name}
+                      className={`aspect-square rounded-lg border-2 transition-all ${
+                        hairColor === color ? 'border-primary scale-110' : 'border-transparent hover:scale-105'
+                      }`}
+                      style={{ backgroundColor: color }}
                     />
-                  </div>
+                  ))}
                 </div>
               </div>
 
-              {/* Weapons (Coming Soon) */}
+              {/* Skin Tone */}
+              <div className="glass-card p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <Palette className="h-5 w-5 text-primary" />
+                  <h3 className="text-lg font-semibold">Pele</h3>
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {Object.entries(SKIN_PALETTES).map(([id, { name, colors }]) => (
+                    <button
+                      key={id}
+                      onClick={() => setLocalAvatar(prev => ({ ...prev, palette_skin: id }))}
+                      title={name}
+                      className={`aspect-square rounded-lg border-2 transition-all flex items-center justify-center ${
+                        localAvatar.palette_skin === id ? 'border-primary scale-110' : 'border-transparent hover:scale-105'
+                      }`}
+                      style={{ backgroundColor: colors.base }}
+                    >
+                      {localAvatar.palette_skin === id && <span className="text-white drop-shadow">✓</span>}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Top/Shirt */}
+              <div className="glass-card p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <Shirt className="h-5 w-5 text-primary" />
+                  <h3 className="text-lg font-semibold">Camiseta</h3>
+                </div>
+                <div className="grid grid-cols-6 gap-2">
+                  {Object.entries(TOP_PALETTES).map(([id, { name, colors }]) => (
+                    <button
+                      key={id}
+                      onClick={() => setLocalAvatar(prev => ({ ...prev, palette_top: id }))}
+                      title={name}
+                      className={`aspect-square rounded-lg border-2 transition-all ${
+                        localAvatar.palette_top === id ? 'border-primary scale-110' : 'border-transparent hover:scale-105'
+                      }`}
+                      style={{ backgroundColor: colors.base }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Bottom (Pants/Shorts) */}
+              <div className="glass-card p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <h3 className="text-lg font-semibold">Calça / Bermuda</h3>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <button
+                    onClick={() => setLocalAvatar(prev => ({ ...prev, bottom_id: 'pants_01' }))}
+                    className={`p-3 rounded-lg border-2 text-sm transition-all ${
+                      localAvatar.bottom_id === 'pants_01'
+                        ? 'border-primary bg-primary/10'
+                        : 'border-border hover:border-primary/50'
+                    }`}
+                  >
+                    👖 Calça
+                  </button>
+                  <button
+                    onClick={() => setLocalAvatar(prev => ({ ...prev, bottom_id: 'shorts_01' }))}
+                    className={`p-3 rounded-lg border-2 text-sm transition-all ${
+                      localAvatar.bottom_id === 'shorts_01'
+                        ? 'border-primary bg-primary/10'
+                        : 'border-border hover:border-primary/50'
+                    }`}
+                  >
+                    🩳 Bermuda
+                  </button>
+                </div>
+
+                <Label className="text-sm text-muted-foreground mb-2 block">Cor</Label>
+                <div className="grid grid-cols-5 gap-2">
+                  {Object.entries(BOTTOM_PALETTES).map(([id, { name, colors }]) => (
+                    <button
+                      key={id}
+                      onClick={() => setLocalAvatar(prev => ({ ...prev, palette_bottom: id }))}
+                      title={name}
+                      className={`aspect-square rounded-lg border-2 transition-all ${
+                        localAvatar.palette_bottom === id ? 'border-primary scale-110' : 'border-transparent hover:scale-105'
+                      }`}
+                      style={{ backgroundColor: colors.base }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Boots */}
+              <div className="glass-card p-6">
+                <h3 className="text-lg font-semibold mb-4">Calçados</h3>
+                <div className="grid grid-cols-4 gap-2">
+                  {Object.entries(BOOTS_PALETTES).map(([id, { name, colors }]) => (
+                    <button
+                      key={id}
+                      onClick={() => setLocalAvatar(prev => ({ ...prev, palette_boots: id }))}
+                      title={name}
+                      className={`aspect-square rounded-lg border-2 transition-all ${
+                        localAvatar.palette_boots === id ? 'border-primary scale-110' : 'border-transparent hover:scale-105'
+                      }`}
+                      style={{ backgroundColor: colors.base }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Background */}
+              <div className="glass-card p-6">
+                <h3 className="text-lg font-semibold mb-4">Fundo</h3>
+                <div className="grid grid-cols-6 gap-2">
+                  {backgroundColors.map(({ id, color, name }) => (
+                    <button
+                      key={id}
+                      onClick={() => setLocalAvatar(prev => ({ ...prev, background_color: color }))}
+                      title={name}
+                      className={`aspect-square rounded-lg border-2 transition-all ${
+                        localAvatar.background_color === color ? 'border-primary scale-110' : 'border-transparent hover:scale-105'
+                      }`}
+                      style={{ backgroundColor: color }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Weapon (Coming Soon) */}
               <div className="glass-card p-6 opacity-60">
                 <div className="flex items-center gap-2 mb-4">
+                  <Sword className="h-5 w-5" />
                   <h3 className="text-lg font-semibold">Arma</h3>
                   <span className="flex items-center gap-1 px-2 py-0.5 bg-muted rounded text-xs text-muted-foreground">
                     <Lock className="h-3 w-3" />
@@ -285,7 +436,7 @@ const Character: React.FC = () => {
                   </span>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Em breve você poderá equipar armas únicas para seu personagem!
+                  Em breve você poderá equipar armas únicas baseadas na sua classe!
                 </p>
               </div>
 

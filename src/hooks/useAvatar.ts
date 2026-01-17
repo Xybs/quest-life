@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { Avatar, CharacterClass } from '@/types/database';
+import { Avatar, CharacterClass, AvatarGender } from '@/types/database';
 import { useToast } from '@/hooks/use-toast';
 
 const DEFAULT_AVATAR: Omit<Avatar, 'user_id' | 'created_at' | 'updated_at'> = {
+  // Legacy fields
   body_color: '#c68642',
   shirt_color: '#3b82f6',
   pants_color: '#1f2937',
@@ -12,6 +13,17 @@ const DEFAULT_AVATAR: Omit<Avatar, 'user_id' | 'created_at' | 'updated_at'> = {
   shoes_color: '#111827',
   background_color: '#0ea5e9',
   weapon_id: null,
+  // New FF1-style fields
+  gender: 'Masculino',
+  base_id: 'base_m_01',
+  hair_id: 'hair_m_01',
+  top_id: 'top_01',
+  bottom_id: 'pants_01',
+  boots_id: 'boots_01',
+  palette_skin: 'skin_01',
+  palette_top: 'top_pal_01',
+  palette_bottom: 'bottom_pal_01',
+  palette_boots: 'boots_pal_01',
 };
 
 export const useAvatar = () => {
@@ -133,7 +145,12 @@ export const useAvatar = () => {
   };
 
   return {
-    avatar: avatar || { ...DEFAULT_AVATAR, user_id: user?.id || '', created_at: '', updated_at: '' } as Avatar,
+    avatar: avatar || { 
+      ...DEFAULT_AVATAR, 
+      user_id: user?.id || '', 
+      created_at: '', 
+      updated_at: '' 
+    } as Avatar,
     characterClass: (profile?.class as CharacterClass) || 'Dano',
     loading,
     saving,

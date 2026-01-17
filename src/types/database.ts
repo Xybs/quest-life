@@ -103,8 +103,11 @@ export interface XpHistory {
   created_at: string;
 }
 
+export type AvatarGender = 'Masculino' | 'Feminino';
+
 export interface Avatar {
   user_id: string;
+  // Legacy fields (kept for backward compatibility)
   body_color: string;
   shirt_color: string;
   pants_color: string;
@@ -112,6 +115,18 @@ export interface Avatar {
   shoes_color: string;
   background_color: string;
   weapon_id: string | null;
+  // New FF1-style fields
+  gender: AvatarGender;
+  base_id: string;
+  hair_id: string;
+  top_id: string;
+  bottom_id: string;
+  boots_id: string;
+  palette_skin: string;
+  palette_top: string;
+  palette_bottom: string;
+  palette_boots: string;
+  // Timestamps
   created_at: string;
   updated_at: string;
 }

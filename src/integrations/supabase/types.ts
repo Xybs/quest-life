@@ -17,36 +17,66 @@ export type Database = {
       avatar: {
         Row: {
           background_color: string
+          base_id: string
           body_color: string
+          boots_id: string
+          bottom_id: string
           created_at: string
+          gender: string
+          hair_id: string
+          palette_boots: string
+          palette_bottom: string
+          palette_skin: string
+          palette_top: string
           pants_color: string
           shirt_color: string
           shoes_color: string
           shorts: boolean
+          top_id: string
           updated_at: string
           user_id: string
           weapon_id: string | null
         }
         Insert: {
           background_color?: string
+          base_id?: string
           body_color?: string
+          boots_id?: string
+          bottom_id?: string
           created_at?: string
+          gender?: string
+          hair_id?: string
+          palette_boots?: string
+          palette_bottom?: string
+          palette_skin?: string
+          palette_top?: string
           pants_color?: string
           shirt_color?: string
           shoes_color?: string
           shorts?: boolean
+          top_id?: string
           updated_at?: string
           user_id: string
           weapon_id?: string | null
         }
         Update: {
           background_color?: string
+          base_id?: string
           body_color?: string
+          boots_id?: string
+          bottom_id?: string
           created_at?: string
+          gender?: string
+          hair_id?: string
+          palette_boots?: string
+          palette_bottom?: string
+          palette_skin?: string
+          palette_top?: string
           pants_color?: string
           shirt_color?: string
           shoes_color?: string
           shorts?: boolean
+          top_id?: string
           updated_at?: string
           user_id?: string
           weapon_id?: string | null
