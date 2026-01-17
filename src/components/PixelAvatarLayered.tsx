@@ -1,50 +1,46 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 
-// Sprite sheet configuration based on the uploaded image
-// Image layout:
-// Row 1 (y=0): 6 male hair styles
-// Row 2 (y~=140): 5 female hair styles  
-// Row 3 (y~=280): 2 body bases (male, female) + 4 complete outfits
+// Sprite sheet: /avatars/spritesheet.png
+// Image dimensions: approximately 800x500
+// Layout:
+// Row 1 (6 male hairs): starts around y=30, each ~85px wide, ~85px tall
+// Row 2 (5 female hairs): starts around y=130, each ~85px wide, ~85px tall  
+// Row 3 (2 bases + 4 outfits): starts around y=260
 
 const SPRITE_SHEET = '/avatars/spritesheet.png';
 
-// Each sprite is approximately 100x120 pixels based on the image
-const SPRITE_WIDTH = 100;
-const SPRITE_HEIGHT = 120;
-const HAIR_HEIGHT = 80;
-
-// Hair options with positions in sprite sheet
+// Measured positions from sprite sheet
 export const HAIR_OPTIONS = {
   Masculino: [
-    { id: 'hair_m_01', name: 'Curto', x: 70, y: 20, width: 70, height: 70 },
-    { id: 'hair_m_02', name: 'Médio', x: 170, y: 20, width: 70, height: 70 },
-    { id: 'hair_m_03', name: 'Azul', x: 280, y: 20, width: 70, height: 70 },
-    { id: 'hair_m_04', name: 'Preto', x: 390, y: 20, width: 70, height: 70 },
-    { id: 'hair_m_05', name: 'Castanho', x: 500, y: 20, width: 70, height: 70 },
-    { id: 'hair_m_06', name: 'Ondulado', x: 610, y: 20, width: 70, height: 70 },
+    { id: 'hair_m_01', name: 'Curto', x: 50, y: 28, w: 75, h: 75 },
+    { id: 'hair_m_02', name: 'Médio', x: 150, y: 28, w: 75, h: 75 },
+    { id: 'hair_m_03', name: 'Azul', x: 262, y: 28, w: 75, h: 75 },
+    { id: 'hair_m_04', name: 'Preto', x: 372, y: 28, w: 75, h: 75 },
+    { id: 'hair_m_05', name: 'Castanho', x: 480, y: 28, w: 75, h: 75 },
+    { id: 'hair_m_06', name: 'Ondulado', x: 590, y: 28, w: 75, h: 75 },
   ],
   Feminino: [
-    { id: 'hair_f_01', name: 'Ruivo', x: 70, y: 140, width: 70, height: 70 },
-    { id: 'hair_f_02', name: 'Curto', x: 170, y: 140, width: 70, height: 70 },
-    { id: 'hair_f_03', name: 'Loiro', x: 280, y: 140, width: 70, height: 70 },
-    { id: 'hair_f_04', name: 'Castanho', x: 390, y: 140, width: 70, height: 70 },
-    { id: 'hair_f_05', name: 'Preto', x: 500, y: 140, width: 70, height: 70 },
+    { id: 'hair_f_01', name: 'Ruivo', x: 50, y: 130, w: 80, h: 85 },
+    { id: 'hair_f_02', name: 'Curto', x: 150, y: 130, w: 75, h: 85 },
+    { id: 'hair_f_03', name: 'Loiro', x: 262, y: 130, w: 85, h: 85 },
+    { id: 'hair_f_04', name: 'Castanho', x: 372, y: 130, w: 75, h: 85 },
+    { id: 'hair_f_05', name: 'Preto', x: 480, y: 130, w: 75, h: 85 },
   ],
 };
 
-// Body bases (male and female nude bases)
+// Body bases (nude bodies without clothes - for future use with skin tones)
 export const BODY_OPTIONS = {
-  Masculino: { id: 'base_m_01', x: 70, y: 280, width: 80, height: 160 },
-  Feminino: { id: 'base_f_01', x: 165, y: 280, width: 80, height: 160 },
+  Masculino: { id: 'base_m_01', x: 50, y: 260, w: 60, h: 140 },
+  Feminino: { id: 'base_f_01', x: 145, y: 260, w: 60, h: 140 },
 };
 
-// Complete outfit sprites (includes body)
-export const OUTFIT_OPTIONS: Record<string, { name: string; x: number; y: number; width: number; height: number }> = {
-  outfit_01: { name: 'Guerreiro Azul', x: 330, y: 280, width: 100, height: 160 },
-  outfit_02: { name: 'Mago Real', x: 445, y: 280, width: 100, height: 160 },
-  outfit_03: { name: 'Ranger Couro', x: 555, y: 280, width: 100, height: 160 },
-  outfit_04: { name: 'Mago Branco', x: 665, y: 280, width: 100, height: 160 },
+// Complete outfit sprites (body + clothes, no head)
+export const OUTFIT_OPTIONS: Record<string, { name: string; x: number; y: number; w: number; h: number }> = {
+  outfit_01: { name: 'Guerreiro Azul', x: 305, y: 260, w: 70, h: 145 },
+  outfit_02: { name: 'Mago Real', x: 420, y: 260, w: 70, h: 145 },
+  outfit_03: { name: 'Ranger Couro', x: 530, y: 260, w: 70, h: 145 },
+  outfit_04: { name: 'Mago Branco', x: 640, y: 260, w: 80, h: 145 },
 };
 
 export const BACKGROUND_COLORS = [
@@ -58,7 +54,7 @@ export const BACKGROUND_COLORS = [
   { id: 'bg_pink', color: '#ec4899', name: 'Rosa' },
 ];
 
-// Skin palette placeholders (for compatibility - not used with sprite sheet)
+// For compatibility
 export const SKIN_PALETTES: Record<string, { name: string; colors: { base: string; shadow: string; highlight: string } }> = {
   skin_01: { name: 'Clara', colors: { base: '#f5d0a9', shadow: '#d4a574', highlight: '#fff0e0' } },
   skin_02: { name: 'Média', colors: { base: '#c68642', shadow: '#8b5a2b', highlight: '#e0a060' } },
@@ -66,7 +62,6 @@ export const SKIN_PALETTES: Record<string, { name: string; colors: { base: strin
   skin_04: { name: 'Escura', colors: { base: '#5c3a1a', shadow: '#3d2510', highlight: '#7a4c28' } },
 };
 
-// Hair colors (for compatibility)
 export const HAIR_COLORS: Record<string, { name: string; base: string; shadow: string; highlight: string }> = {
   brown: { name: 'Castanho', base: '#5c4033', shadow: '#3d2a22', highlight: '#7a5544' },
   dark_brown: { name: 'Castanho Escuro', base: '#3d2a22', shadow: '#2a1a15', highlight: '#5c4033' },
@@ -103,13 +98,14 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
   className,
 }) => {
   const sizeConfig = {
-    sm: { scale: 0.5, container: 'w-16 h-24' },
-    md: { scale: 0.75, container: 'w-24 h-32' },
-    lg: { scale: 1, container: 'w-32 h-44' },
-    xl: { scale: 1.5, container: 'w-48 h-64' },
+    sm: { scale: 0.6, containerW: 64, containerH: 96 },
+    md: { scale: 0.9, containerW: 96, containerH: 128 },
+    lg: { scale: 1.2, containerW: 128, containerH: 176 },
+    xl: { scale: 1.8, containerW: 192, containerH: 256 },
   };
 
   const config = sizeConfig[size];
+  const scale = config.scale;
 
   // Get the hair sprite for current selection
   const hairOptions = HAIR_OPTIONS[gender];
@@ -118,57 +114,60 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
   // Get the outfit sprite
   const selectedOutfit = OUTFIT_OPTIONS[topId] || OUTFIT_OPTIONS.outfit_01;
 
-  // Calculate scaled dimensions
-  const outfitWidth = selectedOutfit.width * config.scale;
-  const outfitHeight = selectedOutfit.height * config.scale;
-  const hairWidth = selectedHair.width * config.scale;
-  const hairHeight = selectedHair.height * config.scale;
-
   return (
     <div
       className={cn(
-        'relative flex items-center justify-center rounded-xl overflow-hidden',
-        config.container,
+        'relative flex items-end justify-center rounded-xl overflow-hidden',
         className
       )}
-      style={{ backgroundColor }}
+      style={{ 
+        backgroundColor,
+        width: config.containerW,
+        height: config.containerH,
+      }}
     >
+      {/* Container for layered sprites */}
       <div 
-        className="relative" 
-        style={{ 
-          width: outfitWidth, 
-          height: outfitHeight,
+        className="relative"
+        style={{
+          width: selectedOutfit.w * scale,
+          height: (selectedOutfit.h + 30) * scale, // Extra space for hair overlap
+          marginBottom: 8,
         }}
       >
-        {/* Body/Outfit layer */}
+        {/* Outfit/Body layer */}
         <div
           style={{
             position: 'absolute',
             bottom: 0,
             left: '50%',
-            transform: 'translateX(-50%)',
-            width: outfitWidth,
-            height: outfitHeight,
+            width: selectedOutfit.w,
+            height: selectedOutfit.h,
             backgroundImage: `url(${SPRITE_SHEET})`,
-            backgroundPosition: `-${selectedOutfit.x * config.scale}px -${selectedOutfit.y * config.scale}px`,
-            backgroundSize: `${800 * config.scale}px auto`,
+            backgroundPosition: `-${selectedOutfit.x}px -${selectedOutfit.y}px`,
+            backgroundSize: 'auto',
+            backgroundRepeat: 'no-repeat',
             imageRendering: 'pixelated',
+            transform: `translateX(-50%) scale(${scale})`,
+            transformOrigin: 'bottom center',
           }}
         />
         
-        {/* Hair layer - positioned on top of head */}
+        {/* Hair layer - positioned on top of body */}
         <div
           style={{
             position: 'absolute',
-            top: -hairHeight * 0.15,
+            top: 0,
             left: '50%',
-            transform: 'translateX(-50%)',
-            width: hairWidth,
-            height: hairHeight,
+            width: selectedHair.w,
+            height: selectedHair.h,
             backgroundImage: `url(${SPRITE_SHEET})`,
-            backgroundPosition: `-${selectedHair.x * config.scale}px -${selectedHair.y * config.scale}px`,
-            backgroundSize: `${800 * config.scale}px auto`,
+            backgroundPosition: `-${selectedHair.x}px -${selectedHair.y}px`,
+            backgroundSize: 'auto',
+            backgroundRepeat: 'no-repeat',
             imageRendering: 'pixelated',
+            transform: `translateX(-50%) scale(${scale})`,
+            transformOrigin: 'top center',
           }}
         />
       </div>
