@@ -16,31 +16,40 @@ export type Database = {
     Tables: {
       avatar: {
         Row: {
-          accessory: string
-          background: string
-          body: string
+          background_color: string
+          body_color: string
           created_at: string
-          outfit: string
+          pants_color: string
+          shirt_color: string
+          shoes_color: string
+          shorts: boolean
           updated_at: string
           user_id: string
+          weapon_id: string | null
         }
         Insert: {
-          accessory?: string
-          background?: string
-          body?: string
+          background_color?: string
+          body_color?: string
           created_at?: string
-          outfit?: string
+          pants_color?: string
+          shirt_color?: string
+          shoes_color?: string
+          shorts?: boolean
           updated_at?: string
           user_id: string
+          weapon_id?: string | null
         }
         Update: {
-          accessory?: string
-          background?: string
-          body?: string
+          background_color?: string
+          body_color?: string
           created_at?: string
-          outfit?: string
+          pants_color?: string
+          shirt_color?: string
+          shoes_color?: string
+          shorts?: boolean
           updated_at?: string
           user_id?: string
+          weapon_id?: string | null
         }
         Relationships: []
       }
@@ -174,6 +183,7 @@ export type Database = {
       profiles: {
         Row: {
           avatar: string | null
+          class: string
           created_at: string
           current_streak: number
           id: string
@@ -186,6 +196,7 @@ export type Database = {
         }
         Insert: {
           avatar?: string | null
+          class?: string
           created_at?: string
           current_streak?: number
           id: string
@@ -198,6 +209,7 @@ export type Database = {
         }
         Update: {
           avatar?: string | null
+          class?: string
           created_at?: string
           current_streak?: number
           id?: string

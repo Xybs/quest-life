@@ -1,24 +1,31 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { Avatar } from '@/types/database';
+import { Avatar, CharacterClass } from '@/types/database';
 import { useToast } from '@/hooks/use-toast';
 
 const DEFAULT_AVATAR: Omit<Avatar, 'user_id' | 'created_at' | 'updated_at'> = {
-  body: 'default',
-  outfit: 'default',
-  accessory: 'none',
-  background: 'default',
+  body_color: '#c68642',
+  shirt_color: '#3b82f6',
+  pants_color: '#1f2937',
+  shorts: false,
+  shoes_color: '#111827',
+  background_color: '#0ea5e9',
+  weapon_id: null,
 };
 
 export const useAvatar = () => {
-  const { user } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
   const { toast } = useToast();
   const [avatar, setAvatar] = useState<Avatar | null>(null);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   const fetchAvatar = useCallback(async () => {
-    if (!user) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
 
     try {
       const { data, error } = await supabase
@@ -29,10 +36,29 @@ export const useAvatar = () => {
       
       if (error) {
         console.error('Error fetching avatar:', error);
+        setLoading(false);
         return;
       }
       
-      setAvatar(data as Avatar | null);
+      if (!data) {
+        // Create default avatar if it doesn't exist
+        const { data: newAvatar, error: createError } = await supabase
+          .from('avatar')
+          .insert({
+            user_id: user.id,
+            ...DEFAULT_AVATAR,
+          })
+          .select()
+          .single();
+
+        if (createError) {
+          console.error('Error creating avatar:', createError);
+        } else {
+          setAvatar(newAvatar as Avatar);
+        }
+      } else {
+        setAvatar(data as Avatar);
+      }
     } catch (error) {
       console.error('Error fetching avatar:', error);
     } finally {
@@ -45,35 +71,23 @@ export const useAvatar = () => {
   }, [fetchAvatar]);
 
   const updateAvatar = async (updates: Partial<Omit<Avatar, 'user_id' | 'created_at' | 'updated_at'>>) => {
-    if (!user) return;
+    if (!user) return false;
+    setSaving(true);
 
     try {
-      if (avatar) {
-        // Update existing avatar
-        const { error } = await supabase
-          .from('avatar')
-          .update({ ...updates, updated_at: new Date().toISOString() })
-          .eq('user_id', user.id);
+      const { error } = await supabase
+        .from('avatar')
+        .update({ ...updates, updated_at: new Date().toISOString() })
+        .eq('user_id', user.id);
 
-        if (error) throw error;
-      } else {
-        // Create new avatar
-        const { error } = await supabase
-          .from('avatar')
-          .insert({
-            user_id: user.id,
-            ...DEFAULT_AVATAR,
-            ...updates,
-          });
-
-        if (error) throw error;
-      }
+      if (error) throw error;
 
       await fetchAvatar();
       toast({
         title: '✨ Avatar atualizado!',
         description: 'Suas alterações foram salvas.',
       });
+      return true;
     } catch (error) {
       console.error('Error updating avatar:', error);
       toast({
@@ -81,13 +95,50 @@ export const useAvatar = () => {
         description: 'Tente novamente.',
         variant: 'destructive',
       });
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const updateClass = async (characterClass: CharacterClass) => {
+    if (!user) return false;
+    setSaving(true);
+
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ class: characterClass })
+        .eq('id', user.id);
+
+      if (error) throw error;
+
+      await refreshProfile();
+      toast({
+        title: '⚔️ Classe atualizada!',
+        description: `Você agora é um ${characterClass}!`,
+      });
+      return true;
+    } catch (error) {
+      console.error('Error updating class:', error);
+      toast({
+        title: 'Erro ao atualizar classe',
+        description: 'Tente novamente.',
+        variant: 'destructive',
+      });
+      return false;
+    } finally {
+      setSaving(false);
     }
   };
 
   return {
     avatar: avatar || { ...DEFAULT_AVATAR, user_id: user?.id || '', created_at: '', updated_at: '' } as Avatar,
+    characterClass: (profile?.class as CharacterClass) || 'Dano',
     loading,
+    saving,
     updateAvatar,
+    updateClass,
     refetch: fetchAvatar,
   };
 };
