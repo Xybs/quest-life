@@ -70,6 +70,10 @@ export default {
           DEFAULT: "hsl(var(--shard))",
           foreground: "hsl(var(--shard-foreground))",
         },
+        streak: {
+          DEFAULT: "hsl(var(--streak))",
+          glow: "hsl(var(--streak-glow))",
+        },
         difficulty: {
           easy: "hsl(var(--difficulty-easy))",
           medium: "hsl(var(--difficulty-medium))",

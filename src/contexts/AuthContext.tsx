@@ -104,12 +104,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .insert({
           id: data.user.id,
           name: name,
+          current_streak: 0,
+          longest_streak: 0,
         });
 
       if (profileError) {
         console.error('Error creating profile:', profileError);
         return { error: profileError };
       }
+
+      // Create default avatar
+      await supabase.from('avatar').insert({
+        user_id: data.user.id,
+      });
 
       // Create sample tasks
       await supabase.from('tasks').insert([
