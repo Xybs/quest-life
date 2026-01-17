@@ -7,11 +7,13 @@ import PixelAvatarLayered, {
   HAIR_OPTIONS,
   OUTFIT_OPTIONS,
   BACKGROUND_COLORS,
+  SKIN_PALETTES,
+  HAIR_COLORS,
 } from '@/components/PixelAvatarLayered';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Loader2, Save, Sword, Shield, Heart, Lock, User, Shirt, Sparkles } from 'lucide-react';
+import { Loader2, Save, Sword, Shield, Heart, Lock, User, Shirt, Sparkles, Palette } from 'lucide-react';
 import { CharacterClass, CHARACTER_CLASSES, AvatarGender } from '@/types/database';
 
 const Character: React.FC = () => {
@@ -271,6 +273,33 @@ const Character: React.FC = () => {
                 </div>
               </div>
 
+              {/* Skin Tone */}
+              <div className="glass-card p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <Palette className="h-5 w-5 text-primary" />
+                  <h3 className="text-lg font-semibold">Tom de Pele</h3>
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {Object.entries(SKIN_PALETTES).map(([id, { name, colors }]) => (
+                    <button
+                      key={id}
+                      onClick={() => setLocalAvatar(prev => ({ ...prev, palette_skin: id }))}
+                      title={name}
+                      className={`aspect-square rounded-lg border-2 transition-all flex items-center justify-center ${
+                        localAvatar.palette_skin === id 
+                          ? 'border-primary scale-110 ring-2 ring-primary/50' 
+                          : 'border-transparent hover:scale-105'
+                      }`}
+                      style={{ backgroundColor: colors.base }}
+                    >
+                      {localAvatar.palette_skin === id && (
+                        <span className="text-white drop-shadow-lg">✓</span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Outfit Selection */}
               <div className="glass-card p-6">
                 <div className="flex items-center gap-2 mb-4">
@@ -281,21 +310,21 @@ const Character: React.FC = () => {
                   4 conjuntos completos
                 </p>
                 <div className="grid grid-cols-2 gap-3">
-                  {OUTFIT_OPTIONS.map((outfit) => (
+                  {Object.entries(OUTFIT_OPTIONS).map(([id, outfit]) => (
                     <button
-                      key={outfit.id}
-                      onClick={() => setLocalAvatar(prev => ({ ...prev, top_id: outfit.id }))}
+                      key={id}
+                      onClick={() => setLocalAvatar(prev => ({ ...prev, top_id: id }))}
                       className={`p-4 rounded-lg border-2 text-sm transition-all ${
-                        localAvatar.top_id === outfit.id
+                        localAvatar.top_id === id
                           ? 'border-primary bg-primary/10 font-semibold'
                           : 'border-border hover:border-primary/50'
                       }`}
                     >
                       <span className="text-lg mb-1 block">
-                        {outfit.id === 'outfit_01' && '⚔️'}
-                        {outfit.id === 'outfit_02' && '👑'}
-                        {outfit.id === 'outfit_03' && '🏹'}
-                        {outfit.id === 'outfit_04' && '✨'}
+                        {id === 'outfit_01' && '⚔️'}
+                        {id === 'outfit_02' && '👑'}
+                        {id === 'outfit_03' && '🏹'}
+                        {id === 'outfit_04' && '✨'}
                       </span>
                       {outfit.name}
                     </button>

@@ -1,75 +1,78 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 
-// Sprite sheet configuration - based on the uploaded image
-// The sprite sheet has specific positions for each element
-const SPRITE_SHEET = '/avatars/spritesheet.png';
+// Hair color palettes based on the reference image
+export const HAIR_COLORS: Record<string, { name: string; base: string; shadow: string; highlight: string }> = {
+  brown: { name: 'Castanho', base: '#5c4033', shadow: '#3d2a22', highlight: '#7a5544' },
+  dark_brown: { name: 'Castanho Escuro', base: '#3d2a22', shadow: '#2a1a15', highlight: '#5c4033' },
+  black: { name: 'Preto', base: '#1a1a2e', shadow: '#0f0f1a', highlight: '#2d2d45' },
+  blue: { name: 'Azul', base: '#3b7dd8', shadow: '#2456a5', highlight: '#5a9ef0' },
+  red: { name: 'Ruivo', base: '#c83232', shadow: '#8b2222', highlight: '#e54545' },
+  blonde: { name: 'Loiro', base: '#d4a52a', shadow: '#a67c1a', highlight: '#f0c040' },
+};
 
-// Hair options mapped to sprite sheet positions (row, column)
+// Skin tone palettes
+export const SKIN_PALETTES: Record<string, { name: string; colors: { base: string; shadow: string; highlight: string } }> = {
+  skin_01: { name: 'Clara', colors: { base: '#f5d0a9', shadow: '#d4a574', highlight: '#fff0e0' } },
+  skin_02: { name: 'Média', colors: { base: '#c68642', shadow: '#8b5a2b', highlight: '#e0a060' } },
+  skin_03: { name: 'Morena', colors: { base: '#8d5524', shadow: '#5c3a1a', highlight: '#a86830' } },
+  skin_04: { name: 'Escura', colors: { base: '#5c3a1a', shadow: '#3d2510', highlight: '#7a4c28' } },
+};
+
+// Outfit configurations based on reference
+export const OUTFIT_OPTIONS: Record<string, { 
+  name: string; 
+  shirt: { base: string; shadow: string; highlight: string };
+  pants: { base: string; shadow: string; highlight: string };
+  boots: { base: string; shadow: string; highlight: string };
+  accent?: string;
+}> = {
+  outfit_01: { 
+    name: 'Guerreiro Azul',
+    shirt: { base: '#3b7dd8', shadow: '#2456a5', highlight: '#5a9ef0' },
+    pants: { base: '#3b7dd8', shadow: '#2456a5', highlight: '#5a9ef0' },
+    boots: { base: '#5c4033', shadow: '#3d2a22', highlight: '#7a5544' },
+  },
+  outfit_02: { 
+    name: 'Mago Real',
+    shirt: { base: '#2456a5', shadow: '#1a3d7a', highlight: '#3b7dd8' },
+    pants: { base: '#2456a5', shadow: '#1a3d7a', highlight: '#3b7dd8' },
+    boots: { base: '#5c4033', shadow: '#3d2a22', highlight: '#7a5544' },
+    accent: '#d4a52a',
+  },
+  outfit_03: { 
+    name: 'Ranger Couro',
+    shirt: { base: '#6b4423', shadow: '#4a2f18', highlight: '#8b5a30' },
+    pants: { base: '#5c4033', shadow: '#3d2a22', highlight: '#7a5544' },
+    boots: { base: '#3d2a22', shadow: '#2a1a15', highlight: '#5c4033' },
+  },
+  outfit_04: { 
+    name: 'Mago Branco',
+    shirt: { base: '#c83232', shadow: '#8b2222', highlight: '#e54545' },
+    pants: { base: '#f0f0f0', shadow: '#c0c0c0', highlight: '#ffffff' },
+    boots: { base: '#c83232', shadow: '#8b2222', highlight: '#e54545' },
+  },
+};
+
+// Hair style options by gender
 export const HAIR_OPTIONS = {
   Masculino: [
-    { id: 'hair_m_01', name: 'Curto Clássico', row: 0, col: 0 },
-    { id: 'hair_m_02', name: 'Espetado', row: 0, col: 1 },
-    { id: 'hair_m_03', name: 'Azul Selvagem', row: 0, col: 2 },
-    { id: 'hair_m_04', name: 'Preto Liso', row: 0, col: 3 },
-    { id: 'hair_m_05', name: 'Castanho Médio', row: 0, col: 4 },
-    { id: 'hair_m_06', name: 'Castanho Claro', row: 0, col: 5 },
+    { id: 'hair_m_01', name: 'Curto Clássico', defaultColor: 'brown' },
+    { id: 'hair_m_02', name: 'Espetado', defaultColor: 'dark_brown' },
+    { id: 'hair_m_03', name: 'Selvagem', defaultColor: 'blue' },
+    { id: 'hair_m_04', name: 'Liso', defaultColor: 'black' },
+    { id: 'hair_m_05', name: 'Médio', defaultColor: 'brown' },
+    { id: 'hair_m_06', name: 'Ondulado', defaultColor: 'dark_brown' },
   ],
   Feminino: [
-    { id: 'hair_f_01', name: 'Ruivo Longo', row: 1, col: 0 },
-    { id: 'hair_f_02', name: 'Castanho Curto', row: 1, col: 1 },
-    { id: 'hair_f_03', name: 'Loiro Ondulado', row: 1, col: 2 },
-    { id: 'hair_f_04', name: 'Castanho Médio', row: 1, col: 3 },
-    { id: 'hair_f_05', name: 'Preto Curto', row: 1, col: 4 },
+    { id: 'hair_f_01', name: 'Longo Ruivo', defaultColor: 'red' },
+    { id: 'hair_f_02', name: 'Curto', defaultColor: 'brown' },
+    { id: 'hair_f_03', name: 'Ondulado Loiro', defaultColor: 'blonde' },
+    { id: 'hair_f_04', name: 'Médio', defaultColor: 'brown' },
+    { id: 'hair_f_05', name: 'Curto Preto', defaultColor: 'black' },
   ],
 };
 
-// Body options (row 2, first 2 sprites)
-export const BODY_OPTIONS = {
-  Masculino: { id: 'base_m_01', name: 'Masculino', row: 2, col: 0 },
-  Feminino: { id: 'base_f_01', name: 'Feminino', row: 2, col: 1 },
-};
-
-// Boots option (row 2, col 2)
-export const BOOTS_OPTIONS = [
-  { id: 'boots_01', name: 'Botas Marrons', row: 2, col: 2 },
-];
-
-// Outfit options (row 2, cols 3-6) - full body outfits with clothes
-export const OUTFIT_OPTIONS = [
-  { id: 'outfit_01', name: 'Guerreiro Azul', row: 2, col: 3 },
-  { id: 'outfit_02', name: 'Mago Real', row: 2, col: 4 },
-  { id: 'outfit_03', name: 'Ranger Couro', row: 2, col: 5 },
-  { id: 'outfit_04', name: 'Mago Branco', row: 2, col: 6 },
-];
-
-// Sprite dimensions (approximate based on image analysis)
-const SPRITE_CONFIG = {
-  // Hair sprites are approximately 100x80 pixels
-  hair: { width: 100, height: 80 },
-  // Body sprites are approximately 80x120 pixels  
-  body: { width: 80, height: 120 },
-  // Boots are approximately 50x40 pixels
-  boots: { width: 50, height: 40 },
-  // Outfit sprites are approximately 80x120 pixels
-  outfit: { width: 80, height: 120 },
-};
-
-// Row Y positions in the sprite sheet (approximate)
-const ROW_POSITIONS = {
-  0: 0,      // Male hair row
-  1: 100,    // Female hair row
-  2: 200,    // Bodies, boots, outfits row
-};
-
-// Column X positions (approximate, varies by row)
-const COL_POSITIONS = {
-  row0: [0, 120, 240, 360, 480, 600],     // Male hair columns
-  row1: [0, 120, 240, 360, 480],           // Female hair columns
-  row2: [0, 100, 200, 300, 420, 540, 660], // Bodies, boots, outfits columns
-};
-
-// Background color options
 export const BACKGROUND_COLORS = [
   { id: 'bg_sky', color: '#0ea5e9', name: 'Céu' },
   { id: 'bg_forest', color: '#166534', name: 'Floresta' },
@@ -81,26 +84,10 @@ export const BACKGROUND_COLORS = [
   { id: 'bg_pink', color: '#ec4899', name: 'Rosa' },
 ];
 
-// Legacy palette exports for backwards compatibility
-export const SKIN_PALETTES: Record<string, { name: string; colors: { base: string; shadow: string; highlight: string } }> = {
-  skin_01: { name: 'Clara', colors: { base: '#f5d0b0', shadow: '#d4a574', highlight: '#fff0e0' } },
-};
-
-export const TOP_PALETTES: Record<string, { name: string; colors: { base: string; shadow: string; highlight: string } }> = {
-  top_pal_01: { name: 'Azul', colors: { base: '#3b82f6', shadow: '#1e40af', highlight: '#60a5fa' } },
-};
-
-export const BOTTOM_PALETTES: Record<string, { name: string; colors: { base: string; shadow: string; highlight: string } }> = {
-  bottom_pal_01: { name: 'Azul Escuro', colors: { base: '#1e3a5f', shadow: '#0f1f35', highlight: '#2d5a8a' } },
-};
-
-export const BOOTS_PALETTES: Record<string, { name: string; colors: { base: string; shadow: string; highlight: string } }> = {
-  boots_pal_01: { name: 'Marrom', colors: { base: '#5c3a1a', shadow: '#3d2510', highlight: '#7a4c28' } },
-};
-
-export const HAIR_COLORS: Record<string, { name: string; color: string }> = {
-  hair_brown: { name: 'Castanho', color: '#4a3728' },
-};
+// Legacy exports for backward compatibility
+export const TOP_PALETTES = OUTFIT_OPTIONS;
+export const BOTTOM_PALETTES = SKIN_PALETTES;
+export const BOOTS_PALETTES = SKIN_PALETTES;
 
 interface PixelAvatarLayeredProps {
   gender: 'Masculino' | 'Feminino';
@@ -124,44 +111,105 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
   gender,
   hairId,
   topId,
+  paletteSkin,
   backgroundColor,
   size = 'lg',
   className,
 }) => {
   const sizeConfig = {
-    sm: { container: 'w-20 h-24', scale: 0.5 },
-    md: { container: 'w-28 h-32', scale: 0.7 },
-    lg: { container: 'w-36 h-40', scale: 0.9 },
-    xl: { container: 'w-48 h-56', scale: 1.2 },
+    sm: { scale: 2, container: 'w-16 h-20' },
+    md: { scale: 3, container: 'w-24 h-28' },
+    lg: { scale: 4, container: 'w-32 h-36' },
+    xl: { scale: 5, container: 'w-40 h-48' },
   };
 
   const config = sizeConfig[size];
+  const s = config.scale;
 
-  // Find hair sprite info
+  // Get colors
+  const skin = SKIN_PALETTES[paletteSkin] || SKIN_PALETTES.skin_01;
+  const outfit = OUTFIT_OPTIONS[topId] || OUTFIT_OPTIONS.outfit_01;
+  
+  // Get hair color based on hair style
   const hairOptions = HAIR_OPTIONS[gender];
   const selectedHair = hairOptions.find(h => h.id === hairId) || hairOptions[0];
-  
-  // Find outfit sprite info
-  const selectedOutfit = OUTFIT_OPTIONS.find(o => o.id === topId) || OUTFIT_OPTIONS[0];
+  const hairPalette = HAIR_COLORS[selectedHair.defaultColor] || HAIR_COLORS.brown;
 
-  // Calculate sprite positions
-  const getHairPosition = () => {
-    const row = selectedHair.row;
-    const colPositions = row === 0 ? COL_POSITIONS.row0 : COL_POSITIONS.row1;
-    const x = colPositions[selectedHair.col] || 0;
-    const y = ROW_POSITIONS[row as keyof typeof ROW_POSITIONS];
-    return { x, y };
-  };
+  const isFemale = gender === 'Feminino';
 
-  const getOutfitPosition = () => {
-    const colPositions = COL_POSITIONS.row2;
-    const x = colPositions[selectedOutfit.col] || 0;
-    const y = ROW_POSITIONS[2];
-    return { x, y };
-  };
+  // Color shortcuts
+  const O = '#1a1a2e'; // outline
+  const H = hairPalette.base;
+  const HD = hairPalette.shadow;
+  const HL = hairPalette.highlight;
+  const B = skin.colors.base;
+  const BD = skin.colors.shadow;
+  const BL = skin.colors.highlight;
+  const S = outfit.shirt.base;
+  const SD = outfit.shirt.shadow;
+  const SL = outfit.shirt.highlight;
+  const P = outfit.pants.base;
+  const PD = outfit.pants.shadow;
+  const SH = outfit.boots.base;
+  const SHD = outfit.boots.shadow;
+  const SHL = outfit.boots.highlight;
+  const A = outfit.accent || S;
+  const _ = null;
 
-  const hairPos = getHairPosition();
-  const outfitPos = getOutfitPosition();
+  // Build the sprite pixel by pixel - FF1 style (16x24 base)
+  const sprite: (string | null)[][] = isFemale ? [
+    // Female character with longer/styled hair
+    [_, _, _, _, O, O, O, O, O, O, O, O, _, _, _, _],
+    [_, _, _, O, H, H, H, H, H, H, H, H, O, _, _, _],
+    [_, _, O, H, HL, H, H, H, H, H, H, HL, H, O, _, _],
+    [_, O, H, H, H, HL, H, H, H, H, HL, H, H, H, O, _],
+    [_, O, HD, H, H, H, H, H, H, H, H, H, H, HD, O, _],
+    [_, O, H, O, O, O, O, O, O, O, O, O, O, H, O, _],
+    [_, O, HD, O, B, B, B, B, B, B, B, B, O, HD, O, _],
+    [_, _, O, O, B, O, BL, B, B, BL, O, B, O, O, _, _],
+    [_, _, _, O, B, B, B, BD, BD, B, B, B, O, _, _, _],
+    [_, _, _, O, B, '#d88080', B, B, B, B, '#d88080', B, O, _, _, _],
+    [_, _, _, O, BD, B, B, '#c06060', '#c06060', B, B, BD, O, _, _, _],
+    [_, _, _, _, O, O, B, B, B, B, O, O, _, _, _, _],
+    [_, _, _, O, O, S, S, S, S, S, S, O, O, _, _, _],
+    [_, _, O, S, S, SL, S, S, S, S, SL, S, S, O, _, _],
+    [_, O, S, S, A, S, S, S, S, S, S, A, S, S, O, _],
+    [_, O, B, O, SD, S, S, S, S, S, S, SD, O, B, O, _],
+    [_, _, O, O, S, S, S, S, S, S, S, S, O, O, _, _],
+    [_, _, _, O, P, P, P, O, O, P, P, P, O, _, _, _],
+    [_, _, _, O, P, P, O, _, _, O, P, P, O, _, _, _],
+    [_, _, _, O, P, PD, O, _, _, O, PD, P, O, _, _, _],
+    [_, _, _, O, PD, PD, O, _, _, O, PD, PD, O, _, _, _],
+    [_, _, O, SH, SH, SH, O, _, _, O, SH, SH, SH, O, _, _],
+    [_, _, O, SHL, SH, SHD, O, _, _, O, SHD, SH, SHL, O, _, _],
+    [_, _, O, O, O, O, O, _, _, O, O, O, O, O, _, _],
+  ] : [
+    // Male character
+    [_, _, _, _, O, O, O, O, O, O, O, O, _, _, _, _],
+    [_, _, _, O, H, H, H, H, H, H, H, H, O, _, _, _],
+    [_, _, O, H, HL, HL, H, H, H, H, HL, HL, H, O, _, _],
+    [_, _, O, H, H, H, HL, H, H, HL, H, H, H, O, _, _],
+    [_, _, O, HD, H, H, H, H, H, H, H, H, HD, O, _, _],
+    [_, _, O, O, O, O, O, O, O, O, O, O, O, O, _, _],
+    [_, _, _, O, B, B, B, B, B, B, B, B, O, _, _, _],
+    [_, _, _, O, B, O, BL, B, B, BL, O, B, O, _, _, _],
+    [_, _, _, O, BL, B, B, BD, BD, B, B, BL, O, _, _, _],
+    [_, _, _, O, B, B, B, B, B, B, B, B, O, _, _, _],
+    [_, _, _, O, BD, B, B, B, B, B, B, BD, O, _, _, _],
+    [_, _, _, _, O, O, BD, BD, BD, BD, O, O, _, _, _, _],
+    [_, _, O, O, O, S, S, S, S, S, S, O, O, O, _, _],
+    [_, O, S, S, S, SL, S, S, S, S, SL, S, S, S, O, _],
+    [_, O, S, S, A, S, S, S, S, S, S, A, S, S, O, _],
+    [_, O, B, O, SD, S, S, S, S, S, S, SD, O, B, O, _],
+    [_, _, O, O, S, S, S, S, S, S, S, S, O, O, _, _],
+    [_, _, _, O, P, P, P, O, O, P, P, P, O, _, _, _],
+    [_, _, _, O, P, P, O, _, _, O, P, P, O, _, _, _],
+    [_, _, _, O, P, PD, O, _, _, O, PD, P, O, _, _, _],
+    [_, _, _, O, PD, PD, O, _, _, O, PD, PD, O, _, _, _],
+    [_, _, O, SH, SH, SH, O, _, _, O, SH, SH, SH, O, _, _],
+    [_, _, O, SHL, SH, SHD, O, _, _, O, SHD, SH, SHL, O, _, _],
+    [_, _, O, O, O, O, O, _, _, O, O, O, O, O, _, _],
+  ];
 
   return (
     <div
@@ -170,38 +218,34 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
         config.container,
         className
       )}
-      style={{ 
-        backgroundColor,
-        imageRendering: 'pixelated',
-      }}
+      style={{ backgroundColor }}
     >
-      {/* Outfit/Body Layer */}
       <div
-        className="absolute"
+        className="relative"
         style={{
-          width: SPRITE_CONFIG.outfit.width * config.scale,
-          height: SPRITE_CONFIG.outfit.height * config.scale,
-          backgroundImage: `url(${SPRITE_SHEET})`,
-          backgroundPosition: `-${outfitPos.x * config.scale}px -${outfitPos.y * config.scale}px`,
-          backgroundSize: `${800 * config.scale}px auto`,
+          width: 16 * s,
+          height: sprite.length * s,
           imageRendering: 'pixelated',
-          bottom: '10%',
         }}
-      />
-      
-      {/* Hair Layer */}
-      <div
-        className="absolute"
-        style={{
-          width: SPRITE_CONFIG.hair.width * config.scale,
-          height: SPRITE_CONFIG.hair.height * config.scale,
-          backgroundImage: `url(${SPRITE_SHEET})`,
-          backgroundPosition: `-${hairPos.x * config.scale}px -${hairPos.y * config.scale}px`,
-          backgroundSize: `${800 * config.scale}px auto`,
-          imageRendering: 'pixelated',
-          top: '5%',
-        }}
-      />
+      >
+        {sprite.map((row, y) =>
+          row.map((color, x) =>
+            color ? (
+              <div
+                key={`${x}-${y}`}
+                style={{
+                  position: 'absolute',
+                  left: x * s,
+                  top: y * s,
+                  width: s,
+                  height: s,
+                  backgroundColor: color,
+                }}
+              />
+            ) : null
+          )
+        )}
+      </div>
     </div>
   );
 };
