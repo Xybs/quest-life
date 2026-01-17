@@ -6,6 +6,7 @@ export type TaskStatus = 'Pendente' | 'Concluída';
 export type GoalStatus = 'Ativa' | 'Concluída';
 export type GoalCategory = 'Pessoal' | 'Profissional';
 export type HabitFrequency = 'Diário' | 'Semanal';
+export type CharacterClass = 'Healer' | 'Tank' | 'Dano';
 
 export interface Profile {
   id: string;
@@ -17,6 +18,7 @@ export interface Profile {
   current_streak: number;
   longest_streak: number;
   last_task_completed_at: string | null;
+  class: CharacterClass;
   created_at: string;
 }
 
@@ -103,10 +105,13 @@ export interface XpHistory {
 
 export interface Avatar {
   user_id: string;
-  body: string;
-  outfit: string;
-  accessory: string;
-  background: string;
+  body_color: string;
+  shirt_color: string;
+  pants_color: string;
+  shorts: boolean;
+  shoes_color: string;
+  background_color: string;
+  weapon_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -139,4 +144,11 @@ export const getXpForNextLevel = (level: number): number => level * 100;
 export const getXpProgress = (xp: number, level: number): number => {
   const needed = getXpForNextLevel(level);
   return Math.min((xp / needed) * 100, 100);
+};
+
+// Character class info
+export const CHARACTER_CLASSES: Record<CharacterClass, { name: string; emoji: string; description: string }> = {
+  'Healer': { name: 'Curador', emoji: '💚', description: 'Especialista em recuperação e suporte' },
+  'Tank': { name: 'Tanque', emoji: '🛡️', description: 'Resistente e protetor' },
+  'Dano': { name: 'Dano', emoji: '⚔️', description: 'Focado em atacar e destruir' },
 };
