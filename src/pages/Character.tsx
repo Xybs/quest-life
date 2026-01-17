@@ -5,6 +5,7 @@ import { useAvatar } from '@/hooks/useAvatar';
 import Navigation from '@/components/Navigation';
 import PixelAvatar from '@/components/PixelAvatar';
 import PixelAvatarRPG from '@/components/PixelAvatarRPG';
+import PixelAvatarFF from '@/components/PixelAvatarFF';
 import ColorPicker from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -130,10 +131,10 @@ const Character: React.FC = () => {
               <div className="glass-card p-6 sticky top-24">
                 <h2 className="text-lg font-semibold mb-4">Comparação de Estilos</h2>
                 
-                <div className="flex flex-col sm:flex-row justify-center gap-6 mb-6">
+                <div className="grid grid-cols-3 gap-4 mb-6">
                   {/* Current Style */}
                   <div className="text-center">
-                    <p className="text-sm text-muted-foreground mb-2">Estilo Atual (Minecraft)</p>
+                    <p className="text-xs text-muted-foreground mb-2">Minecraft</p>
                     <PixelAvatar
                       bodyColor={localAvatar.body_color}
                       shirtColor={localAvatar.shirt_color}
@@ -141,15 +142,30 @@ const Character: React.FC = () => {
                       shorts={localAvatar.shorts}
                       shoesColor={localAvatar.shoes_color}
                       backgroundColor={localAvatar.background_color}
-                      size="lg"
+                      size="md"
                       className="shadow-lg mx-auto"
                     />
                   </div>
 
-                  {/* New RPG Style */}
+                  {/* RPG Style */}
                   <div className="text-center">
-                    <p className="text-sm text-muted-foreground mb-2">Novo Estilo RPG 16-bit</p>
+                    <p className="text-xs text-muted-foreground mb-2">RPG 16-bit</p>
                     <PixelAvatarRPG
+                      bodyColor={localAvatar.body_color}
+                      shirtColor={localAvatar.shirt_color}
+                      pantsColor={localAvatar.pants_color}
+                      shorts={localAvatar.shorts}
+                      shoesColor={localAvatar.shoes_color}
+                      backgroundColor={localAvatar.background_color}
+                      size="md"
+                      className="shadow-lg mx-auto"
+                    />
+                  </div>
+
+                  {/* FF1 Style */}
+                  <div className="text-center">
+                    <p className="text-xs text-muted-foreground mb-2">Final Fantasy</p>
+                    <PixelAvatarFF
                       bodyColor={localAvatar.body_color}
                       shirtColor={localAvatar.shirt_color}
                       pantsColor={localAvatar.pants_color}
