@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Plus, Pencil, Trash2, Repeat, Zap, Gem } from 'lucide-react';
+import { Plus, Pencil, Trash2, Repeat, Zap } from 'lucide-react';
+import { ShardIcon } from './ShardsBadge';
 import type { HabitWithLog } from '@/types/database';
 import {
   AlertDialog,
@@ -66,7 +67,7 @@ export function HabitCard({ habit, onIncrement, onEdit, onDelete }: HabitCardPro
                 <span>{habit.xp_reward} XP</span>
               </div>
               <div className="flex items-center gap-1 text-xs text-shard">
-                <Gem className="h-3 w-3" />
+                <ShardIcon className="h-3 w-3" />
                 <span>5 Shards</span>
               </div>
             </div>

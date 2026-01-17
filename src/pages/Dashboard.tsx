@@ -1,34 +1,98 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTasks } from '@/hooks/useTasks';
 import { useGoals } from '@/hooks/useGoals';
+import { useHabits } from '@/hooks/useHabits';
+import { useRewards } from '@/hooks/useRewards';
 import { Task } from '@/types/database';
+import type { HabitWithLog } from '@/types/database';
 import Navigation from '@/components/Navigation';
 import LevelBadge from '@/components/LevelBadge';
 import XpProgressBar from '@/components/XpProgressBar';
+import { ShardsBadge } from '@/components/ShardsBadge';
 import TaskCard from '@/components/TaskCard';
 import TaskFormDialog from '@/components/TaskFormDialog';
 import GoalFormDialog from '@/components/GoalFormDialog';
+import { HabitFormDialog } from '@/components/HabitFormDialog';
+import { HabitCard } from '@/components/HabitCard';
 import EmptyState from '@/components/EmptyState';
 import Confetti from '@/components/Confetti';
 import { Button } from '@/components/ui/button';
-import { Plus, Target, ListTodo, Sparkles } from 'lucide-react';
+import { Plus, Target, ListTodo, Sparkles, Repeat, Gift } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
+
+// Sample data for new users
+const SAMPLE_GOALS = [
+  { title: 'Melhorar minha saúde', description: 'Focar em hábitos saudáveis e exercícios', category: 'Pessoal' as const },
+  { title: 'Aprender uma nova habilidade', description: 'Dedicar tempo para estudos diários', category: 'Profissional' as const },
+];
+
+const SAMPLE_HABITS = [
+  { title: 'Beber 8 copos de água', description: 'Manter-se hidratado durante o dia', frequency: 'Diário' as const, target_count: 8, xp_reward: 15 },
+  { title: 'Ler por 20 minutos', description: 'Desenvolver o hábito da leitura', frequency: 'Diário' as const, target_count: 1, xp_reward: 20 },
+];
+
+const SAMPLE_REWARDS = [
+  { title: '🎬 Assistir um filme', description: 'Recompensa por uma semana produtiva', shard_cost: 30 },
+  { title: '🍕 Pedir comida favorita', description: 'Celebrar conquistas importantes', shard_cost: 50 },
+  { title: '🎮 1 hora de jogos', description: 'Relaxar após completar tarefas', shard_cost: 20 },
+];
 
 const Dashboard: React.FC = () => {
   const { profile } = useAuth();
   const { tasks, completeTask, createTask, updateTask } = useTasks();
   const { goals, createGoal } = useGoals();
+  const { habits, incrementHabit, createHabit, updateHabit, deleteHabit } = useHabits();
+  const { rewards, createReward } = useRewards();
   const { toast } = useToast();
   
   const [showTaskForm, setShowTaskForm] = useState(false);
   const [showGoalForm, setShowGoalForm] = useState(false);
+  const [showHabitForm, setShowHabitForm] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [editingHabit, setEditingHabit] = useState<HabitWithLog | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const [levelUpAnimation, setLevelUpAnimation] = useState(false);
+  const [hasInitialized, setHasInitialized] = useState(false);
 
   const today = format(new Date(), 'yyyy-MM-dd');
+
+  // Create sample data for new users
+  useEffect(() => {
+    const initSampleData = async () => {
+      if (!profile || hasInitialized) return;
+      
+      // Check if user is new (no goals, habits, or rewards)
+      const isNewUser = goals.length === 0 && habits.length === 0 && rewards.length === 0;
+      
+      if (isNewUser && profile.level === 1 && profile.xp === 0) {
+        // Create sample goals
+        for (const goal of SAMPLE_GOALS) {
+          await createGoal(goal);
+        }
+        
+        // Create sample habits
+        for (const habit of SAMPLE_HABITS) {
+          await createHabit(habit);
+        }
+        
+        // Create sample rewards
+        for (const reward of SAMPLE_REWARDS) {
+          await createReward(reward);
+        }
+        
+        toast({
+          title: '🎉 Bem-vindo ao QuestLife!',
+          description: 'Criamos algumas metas, hábitos e recompensas de exemplo para você começar!',
+        });
+      }
+      
+      setHasInitialized(true);
+    };
+    
+    initSampleData();
+  }, [profile, goals.length, habits.length, rewards.length, hasInitialized]);
 
   // Filter today's tasks
   const todayTasks = useMemo(() => {
@@ -37,8 +101,13 @@ const Dashboard: React.FC = () => {
       if (task.type === 'Diária') return true;
       if (task.due_date === today) return true;
       return task.type === 'Única' && task.status === 'Pendente';
-    }).slice(0, 10);
+    }).slice(0, 6);
   }, [tasks, today]);
+
+  // Filter today's habits (not completed)
+  const todayHabits = useMemo(() => {
+    return habits.filter(habit => !habit.todayLog?.completed).slice(0, 4);
+  }, [habits]);
 
   const handleCompleteTask = async (taskId: string) => {
     const result = await completeTask(taskId);
@@ -61,6 +130,19 @@ const Dashboard: React.FC = () => {
     }
   };
 
+  const handleIncrementHabit = async (habitId: string) => {
+    const result = await incrementHabit(habitId);
+    
+    if (result?.completed) {
+      setShowConfetti(true);
+      
+      if (result.leveled_up) {
+        setLevelUpAnimation(true);
+        setTimeout(() => setLevelUpAnimation(false), 2000);
+      }
+    }
+  };
+
   const handleTaskSubmit = async (task: Partial<Task>) => {
     if (editingTask) {
       await updateTask(task);
@@ -68,6 +150,21 @@ const Dashboard: React.FC = () => {
       await createTask(task);
     }
     setEditingTask(null);
+  };
+
+  const handleHabitSubmit = async (habit: {
+    title: string;
+    description?: string;
+    frequency: 'Diário' | 'Semanal';
+    target_count: number;
+    xp_reward: number;
+  }) => {
+    if (editingHabit) {
+      await updateHabit(editingHabit.id, habit);
+    } else {
+      await createHabit(habit);
+    }
+    setEditingHabit(null);
   };
 
   if (!profile) return null;
@@ -98,12 +195,13 @@ const Dashboard: React.FC = () => {
                 Continue completando tarefas para subir de nível!
               </p>
             </div>
+            <ShardsBadge shards={profile.shards} size="lg" />
           </div>
           <XpProgressBar xp={profile.xp} level={profile.level} />
         </div>
 
         {/* Quick Actions */}
-        <div className="grid grid-cols-2 gap-4 mb-8 fade-in-up" style={{ animationDelay: '0.2s' }}>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 fade-in-up" style={{ animationDelay: '0.2s' }}>
           <Button
             onClick={() => setShowGoalForm(true)}
             variant="outline"
@@ -123,53 +221,129 @@ const Dashboard: React.FC = () => {
             <ListTodo className="h-6 w-6 text-accent" />
             <span>+ Nova Tarefa</span>
           </Button>
+          <Button
+            onClick={() => {
+              setEditingHabit(null);
+              setShowHabitForm(true);
+            }}
+            variant="outline"
+            className="h-auto py-4 flex flex-col items-center gap-2 hover:border-shard hover:bg-shard/5"
+          >
+            <Repeat className="h-6 w-6 text-shard" />
+            <span>+ Novo Hábito</span>
+          </Button>
+          <Button
+            onClick={() => window.location.href = '/recompensas'}
+            variant="outline"
+            className="h-auto py-4 flex flex-col items-center gap-2 hover:border-purple-500 hover:bg-purple-500/5"
+          >
+            <Gift className="h-6 w-6 text-purple-500" />
+            <span>Ver Recompensas</span>
+          </Button>
         </div>
 
-        {/* Today's Tasks */}
-        <div className="fade-in-up" style={{ animationDelay: '0.3s' }}>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-accent" />
-              Tarefas de hoje
-            </h2>
-            <span className="text-sm text-muted-foreground">
-              {todayTasks.length} pendentes
-            </span>
+        {/* Main Content Grid */}
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Today's Tasks */}
+          <div className="fade-in-up" style={{ animationDelay: '0.3s' }}>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-accent" />
+                Tarefas de hoje
+              </h2>
+              <span className="text-sm text-muted-foreground">
+                {todayTasks.length} pendentes
+              </span>
+            </div>
+
+            {todayTasks.length === 0 ? (
+              <EmptyState
+                icon={ListTodo}
+                title="Nenhuma tarefa pendente!"
+                description="Você completou todas as tarefas de hoje. Que tal adicionar uma nova?"
+                action={
+                  <Button
+                    onClick={() => {
+                      setEditingTask(null);
+                      setShowTaskForm(true);
+                    }}
+                    className="btn-hero"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Nova Tarefa
+                  </Button>
+                }
+              />
+            ) : (
+              <div className="space-y-3">
+                {todayTasks.map((task) => (
+                  <TaskCard
+                    key={task.id}
+                    task={task}
+                    onComplete={handleCompleteTask}
+                    onEdit={(t) => {
+                      setEditingTask(t);
+                      setShowTaskForm(true);
+                    }}
+                  />
+                ))}
+              </div>
+            )}
           </div>
 
-          {todayTasks.length === 0 ? (
-            <EmptyState
-              icon={ListTodo}
-              title="Nenhuma tarefa pendente!"
-              description="Você completou todas as tarefas de hoje. Que tal adicionar uma nova?"
-              action={
-                <Button
-                  onClick={() => {
-                    setEditingTask(null);
-                    setShowTaskForm(true);
-                  }}
-                  className="btn-hero"
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Nova Tarefa
-                </Button>
-              }
-            />
-          ) : (
-            <div className="space-y-3">
-              {todayTasks.map((task) => (
-                <TaskCard
-                  key={task.id}
-                  task={task}
-                  onComplete={handleCompleteTask}
-                  onEdit={(t) => {
-                    setEditingTask(t);
-                    setShowTaskForm(true);
-                  }}
-                />
-              ))}
+          {/* Today's Habits */}
+          <div className="fade-in-up" style={{ animationDelay: '0.4s' }}>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold flex items-center gap-2">
+                <Repeat className="h-5 w-5 text-shard" />
+                Hábitos do dia
+              </h2>
+              <span className="text-sm text-muted-foreground">
+                {todayHabits.length} pendentes
+              </span>
             </div>
-          )}
+
+            {habits.length === 0 ? (
+              <EmptyState
+                icon={Repeat}
+                title="Nenhum hábito cadastrado!"
+                description="Crie hábitos para desenvolver uma rotina saudável."
+                action={
+                  <Button
+                    onClick={() => {
+                      setEditingHabit(null);
+                      setShowHabitForm(true);
+                    }}
+                    className="btn-hero"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Novo Hábito
+                  </Button>
+                }
+              />
+            ) : todayHabits.length === 0 ? (
+              <div className="glass-card p-6 text-center">
+                <div className="text-4xl mb-2">🎉</div>
+                <h3 className="font-medium mb-1">Todos os hábitos completos!</h3>
+                <p className="text-sm text-muted-foreground">Parabéns! Você completou todos os hábitos de hoje.</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {todayHabits.map((habit) => (
+                  <HabitCard
+                    key={habit.id}
+                    habit={habit}
+                    onIncrement={handleIncrementHabit}
+                    onEdit={(h) => {
+                      setEditingHabit(h);
+                      setShowHabitForm(true);
+                    }}
+                    onDelete={deleteHabit}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </main>
 
@@ -186,6 +360,13 @@ const Dashboard: React.FC = () => {
         open={showGoalForm}
         onOpenChange={setShowGoalForm}
         onSubmit={createGoal}
+      />
+
+      <HabitFormDialog
+        open={showHabitForm}
+        onOpenChange={setShowHabitForm}
+        onSubmit={handleHabitSubmit}
+        habit={editingHabit}
       />
     </div>
   );

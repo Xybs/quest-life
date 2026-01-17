@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import LevelBadge from './LevelBadge';
 import XpProgressBar from './XpProgressBar';
+import { ShardsBadge } from './ShardsBadge';
 
 const Navigation: React.FC = () => {
   const location = useLocation();
@@ -52,6 +53,7 @@ const Navigation: React.FC = () => {
           {profile && (
             <div className="flex items-center gap-4">
               <div className="hidden sm:flex items-center gap-3">
+                <ShardsBadge shards={profile.shards} size="sm" />
                 <LevelBadge level={profile.level} size="sm" />
                 <div className="w-24">
                   <XpProgressBar xp={profile.xp} level={profile.level} showLabel={false} size="sm" />
