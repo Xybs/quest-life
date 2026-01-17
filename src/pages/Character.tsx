@@ -4,17 +4,14 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useAvatar } from '@/hooks/useAvatar';
 import Navigation from '@/components/Navigation';
 import PixelAvatarLayered, {
-  SKIN_PALETTES,
-  TOP_PALETTES,
-  BOTTOM_PALETTES,
-  BOOTS_PALETTES,
   HAIR_OPTIONS,
-  HAIR_COLORS,
+  OUTFIT_OPTIONS,
+  BACKGROUND_COLORS,
 } from '@/components/PixelAvatarLayered';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Loader2, Save, Sword, Shield, Heart, Lock, User, Shirt, Palette } from 'lucide-react';
+import { Loader2, Save, Sword, Shield, Heart, Lock, User, Shirt, Sparkles } from 'lucide-react';
 import { CharacterClass, CHARACTER_CLASSES, AvatarGender } from '@/types/database';
 
 const Character: React.FC = () => {
@@ -26,7 +23,7 @@ const Character: React.FC = () => {
     gender: 'Masculino' as AvatarGender,
     base_id: 'base_m_01',
     hair_id: 'hair_m_01',
-    top_id: 'top_01',
+    top_id: 'outfit_01',
     bottom_id: 'pants_01',
     boots_id: 'boots_01',
     palette_skin: 'skin_01',
@@ -35,7 +32,6 @@ const Character: React.FC = () => {
     palette_boots: 'boots_pal_01',
     background_color: '#0ea5e9',
   });
-  const [hairColor, setHairColor] = useState('#4a3728');
   const [localClass, setLocalClass] = useState<CharacterClass>('Dano');
   const [hasChanges, setHasChanges] = useState(false);
 
@@ -46,7 +42,7 @@ const Character: React.FC = () => {
         gender: avatar.gender || 'Masculino',
         base_id: avatar.base_id || 'base_m_01',
         hair_id: avatar.hair_id || 'hair_m_01',
-        top_id: avatar.top_id || 'top_01',
+        top_id: avatar.top_id || 'outfit_01',
         bottom_id: avatar.bottom_id || 'pants_01',
         boots_id: avatar.boots_id || 'boots_01',
         palette_skin: avatar.palette_skin || 'skin_01',
@@ -67,16 +63,12 @@ const Character: React.FC = () => {
     const avatarChanged = avatar && (
       localAvatar.gender !== avatar.gender ||
       localAvatar.hair_id !== avatar.hair_id ||
-      localAvatar.bottom_id !== avatar.bottom_id ||
-      localAvatar.palette_skin !== avatar.palette_skin ||
-      localAvatar.palette_top !== avatar.palette_top ||
-      localAvatar.palette_bottom !== avatar.palette_bottom ||
-      localAvatar.palette_boots !== avatar.palette_boots ||
+      localAvatar.top_id !== avatar.top_id ||
       localAvatar.background_color !== avatar.background_color
     );
     const classChanged = localClass !== characterClass;
     setHasChanges(!!avatarChanged || classChanged);
-  }, [localAvatar, localClass, avatar, characterClass, hairColor]);
+  }, [localAvatar, localClass, avatar, characterClass]);
 
   // Handle gender change - auto-update base and hair
   const handleGenderChange = (newGender: AvatarGender) => {
@@ -126,14 +118,8 @@ const Character: React.FC = () => {
     'Dano': <Sword className="h-5 w-5" />,
   };
 
-  const backgroundColors = [
-    { id: 'bg_sky', color: '#0ea5e9', name: 'Céu' },
-    { id: 'bg_forest', color: '#166534', name: 'Floresta' },
-    { id: 'bg_sunset', color: '#f97316', name: 'Pôr do Sol' },
-    { id: 'bg_night', color: '#1e1b4b', name: 'Noite' },
-    { id: 'bg_desert', color: '#d97706', name: 'Deserto' },
-    { id: 'bg_castle', color: '#6b7280', name: 'Castelo' },
-  ];
+  // Get available hair options based on gender
+  const availableHairOptions = HAIR_OPTIONS[localAvatar.gender];
 
   return (
     <div className="min-h-screen pb-8">
@@ -173,7 +159,6 @@ const Character: React.FC = () => {
                     paletteTop={localAvatar.palette_top}
                     paletteBottom={localAvatar.palette_bottom}
                     paletteBoots={localAvatar.palette_boots}
-                    hairColor={hairColor}
                     backgroundColor={localAvatar.background_color}
                     size="xl"
                     className="shadow-2xl"
@@ -260,22 +245,23 @@ const Character: React.FC = () => {
                 </RadioGroup>
               </div>
 
-              {/* Hair Style & Color */}
+              {/* Hair Style */}
               <div className="glass-card p-6">
                 <div className="flex items-center gap-2 mb-4">
-                  <Palette className="h-5 w-5 text-primary" />
+                  <Sparkles className="h-5 w-5 text-primary" />
                   <h3 className="text-lg font-semibold">Cabelo</h3>
                 </div>
-                
-                <Label className="text-sm text-muted-foreground mb-2 block">Estilo</Label>
-                <div className="grid grid-cols-3 gap-2 mb-4">
-                  {HAIR_OPTIONS[localAvatar.gender].map((hair) => (
+                <p className="text-sm text-muted-foreground mb-3">
+                  {localAvatar.gender === 'Masculino' ? '6 estilos masculinos' : '5 estilos femininos'}
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {availableHairOptions.map((hair) => (
                     <button
                       key={hair.id}
                       onClick={() => setLocalAvatar(prev => ({ ...prev, hair_id: hair.id }))}
                       className={`p-3 rounded-lg border-2 text-sm transition-all ${
                         localAvatar.hair_id === hair.id
-                          ? 'border-primary bg-primary/10'
+                          ? 'border-primary bg-primary/10 font-semibold'
                           : 'border-border hover:border-primary/50'
                       }`}
                     >
@@ -283,126 +269,36 @@ const Character: React.FC = () => {
                     </button>
                   ))}
                 </div>
-
-                <Label className="text-sm text-muted-foreground mb-2 block">Cor</Label>
-                <div className="grid grid-cols-6 gap-2">
-                  {Object.entries(HAIR_COLORS).map(([id, { name, color }]) => (
-                    <button
-                      key={id}
-                      onClick={() => setHairColor(color)}
-                      title={name}
-                      className={`aspect-square rounded-lg border-2 transition-all ${
-                        hairColor === color ? 'border-primary scale-110' : 'border-transparent hover:scale-105'
-                      }`}
-                      style={{ backgroundColor: color }}
-                    />
-                  ))}
-                </div>
               </div>
 
-              {/* Skin Tone */}
-              <div className="glass-card p-6">
-                <div className="flex items-center gap-2 mb-4">
-                  <Palette className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-semibold">Pele</h3>
-                </div>
-                <div className="grid grid-cols-4 gap-2">
-                  {Object.entries(SKIN_PALETTES).map(([id, { name, colors }]) => (
-                    <button
-                      key={id}
-                      onClick={() => setLocalAvatar(prev => ({ ...prev, palette_skin: id }))}
-                      title={name}
-                      className={`aspect-square rounded-lg border-2 transition-all flex items-center justify-center ${
-                        localAvatar.palette_skin === id ? 'border-primary scale-110' : 'border-transparent hover:scale-105'
-                      }`}
-                      style={{ backgroundColor: colors.base }}
-                    >
-                      {localAvatar.palette_skin === id && <span className="text-white drop-shadow">✓</span>}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Top/Shirt */}
+              {/* Outfit Selection */}
               <div className="glass-card p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <Shirt className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-semibold">Camiseta</h3>
+                  <h3 className="text-lg font-semibold">Roupa</h3>
                 </div>
-                <div className="grid grid-cols-6 gap-2">
-                  {Object.entries(TOP_PALETTES).map(([id, { name, colors }]) => (
+                <p className="text-sm text-muted-foreground mb-3">
+                  4 conjuntos completos
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  {OUTFIT_OPTIONS.map((outfit) => (
                     <button
-                      key={id}
-                      onClick={() => setLocalAvatar(prev => ({ ...prev, palette_top: id }))}
-                      title={name}
-                      className={`aspect-square rounded-lg border-2 transition-all ${
-                        localAvatar.palette_top === id ? 'border-primary scale-110' : 'border-transparent hover:scale-105'
+                      key={outfit.id}
+                      onClick={() => setLocalAvatar(prev => ({ ...prev, top_id: outfit.id }))}
+                      className={`p-4 rounded-lg border-2 text-sm transition-all ${
+                        localAvatar.top_id === outfit.id
+                          ? 'border-primary bg-primary/10 font-semibold'
+                          : 'border-border hover:border-primary/50'
                       }`}
-                      style={{ backgroundColor: colors.base }}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/* Bottom (Pants/Shorts) */}
-              <div className="glass-card p-6">
-                <div className="flex items-center gap-2 mb-4">
-                  <h3 className="text-lg font-semibold">Calça / Bermuda</h3>
-                </div>
-                
-                <div className="grid grid-cols-2 gap-3 mb-4">
-                  <button
-                    onClick={() => setLocalAvatar(prev => ({ ...prev, bottom_id: 'pants_01' }))}
-                    className={`p-3 rounded-lg border-2 text-sm transition-all ${
-                      localAvatar.bottom_id === 'pants_01'
-                        ? 'border-primary bg-primary/10'
-                        : 'border-border hover:border-primary/50'
-                    }`}
-                  >
-                    👖 Calça
-                  </button>
-                  <button
-                    onClick={() => setLocalAvatar(prev => ({ ...prev, bottom_id: 'shorts_01' }))}
-                    className={`p-3 rounded-lg border-2 text-sm transition-all ${
-                      localAvatar.bottom_id === 'shorts_01'
-                        ? 'border-primary bg-primary/10'
-                        : 'border-border hover:border-primary/50'
-                    }`}
-                  >
-                    🩳 Bermuda
-                  </button>
-                </div>
-
-                <Label className="text-sm text-muted-foreground mb-2 block">Cor</Label>
-                <div className="grid grid-cols-5 gap-2">
-                  {Object.entries(BOTTOM_PALETTES).map(([id, { name, colors }]) => (
-                    <button
-                      key={id}
-                      onClick={() => setLocalAvatar(prev => ({ ...prev, palette_bottom: id }))}
-                      title={name}
-                      className={`aspect-square rounded-lg border-2 transition-all ${
-                        localAvatar.palette_bottom === id ? 'border-primary scale-110' : 'border-transparent hover:scale-105'
-                      }`}
-                      style={{ backgroundColor: colors.base }}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/* Boots */}
-              <div className="glass-card p-6">
-                <h3 className="text-lg font-semibold mb-4">Calçados</h3>
-                <div className="grid grid-cols-4 gap-2">
-                  {Object.entries(BOOTS_PALETTES).map(([id, { name, colors }]) => (
-                    <button
-                      key={id}
-                      onClick={() => setLocalAvatar(prev => ({ ...prev, palette_boots: id }))}
-                      title={name}
-                      className={`aspect-square rounded-lg border-2 transition-all ${
-                        localAvatar.palette_boots === id ? 'border-primary scale-110' : 'border-transparent hover:scale-105'
-                      }`}
-                      style={{ backgroundColor: colors.base }}
-                    />
+                    >
+                      <span className="text-lg mb-1 block">
+                        {outfit.id === 'outfit_01' && '⚔️'}
+                        {outfit.id === 'outfit_02' && '👑'}
+                        {outfit.id === 'outfit_03' && '🏹'}
+                        {outfit.id === 'outfit_04' && '✨'}
+                      </span>
+                      {outfit.name}
+                    </button>
                   ))}
                 </div>
               </div>
@@ -410,17 +306,23 @@ const Character: React.FC = () => {
               {/* Background */}
               <div className="glass-card p-6">
                 <h3 className="text-lg font-semibold mb-4">Fundo</h3>
-                <div className="grid grid-cols-6 gap-2">
-                  {backgroundColors.map(({ id, color, name }) => (
+                <div className="grid grid-cols-4 gap-2">
+                  {BACKGROUND_COLORS.map(({ id, color, name }) => (
                     <button
                       key={id}
                       onClick={() => setLocalAvatar(prev => ({ ...prev, background_color: color }))}
                       title={name}
-                      className={`aspect-square rounded-lg border-2 transition-all ${
-                        localAvatar.background_color === color ? 'border-primary scale-110' : 'border-transparent hover:scale-105'
+                      className={`aspect-square rounded-lg border-2 transition-all flex items-center justify-center ${
+                        localAvatar.background_color === color
+                          ? 'border-primary scale-110 ring-2 ring-primary/50'
+                          : 'border-transparent hover:scale-105'
                       }`}
                       style={{ backgroundColor: color }}
-                    />
+                    >
+                      {localAvatar.background_color === color && (
+                        <span className="text-white drop-shadow-lg">✓</span>
+                      )}
+                    </button>
                   ))}
                 </div>
               </div>
@@ -428,15 +330,12 @@ const Character: React.FC = () => {
               {/* Weapon (Coming Soon) */}
               <div className="glass-card p-6 opacity-60">
                 <div className="flex items-center gap-2 mb-4">
-                  <Sword className="h-5 w-5" />
-                  <h3 className="text-lg font-semibold">Arma</h3>
-                  <span className="flex items-center gap-1 px-2 py-0.5 bg-muted rounded text-xs text-muted-foreground">
-                    <Lock className="h-3 w-3" />
-                    Em breve
-                  </span>
+                  <Lock className="h-5 w-5 text-muted-foreground" />
+                  <h3 className="text-lg font-semibold text-muted-foreground">Arma</h3>
+                  <span className="text-xs bg-muted px-2 py-1 rounded-full">Em breve</span>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Em breve você poderá equipar armas únicas baseadas na sua classe!
+                  Armas serão desbloqueadas baseadas na sua classe e nível.
                 </p>
               </div>
 
@@ -444,17 +343,17 @@ const Character: React.FC = () => {
               <Button
                 onClick={handleSave}
                 disabled={!hasChanges || saving}
-                className="w-full btn-hero"
+                className="w-full"
                 size="lg"
               >
                 {saving ? (
                   <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Salvando...
                   </>
                 ) : (
                   <>
-                    <Save className="h-4 w-4 mr-2" />
+                    <Save className="mr-2 h-4 w-4" />
                     Salvar Alterações
                   </>
                 )}
