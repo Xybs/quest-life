@@ -8,6 +8,8 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Goals from "./pages/Goals";
 import Tasks from "./pages/Tasks";
+import Habits from "./pages/Habits";
+import Rewards from "./pages/Rewards";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -24,6 +26,8 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/metas" element={<Goals />} />
             <Route path="/tarefas" element={<Tasks />} />
+            <Route path="/habitos" element={<Habits />} />
+            <Route path="/recompensas" element={<Rewards />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

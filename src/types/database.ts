@@ -5,6 +5,7 @@ export type TaskType = 'Única' | 'Diária' | 'Semanal';
 export type TaskStatus = 'Pendente' | 'Concluída';
 export type GoalStatus = 'Ativa' | 'Concluída';
 export type GoalCategory = 'Pessoal' | 'Profissional';
+export type HabitFrequency = 'Diário' | 'Semanal';
 
 export interface Profile {
   id: string;
@@ -12,6 +13,7 @@ export interface Profile {
   avatar: string;
   level: number;
   xp: number;
+  shards: number;
   created_at: string;
 }
 
@@ -41,11 +43,65 @@ export interface Task {
   goal?: Goal | null;
 }
 
+export interface Habit {
+  id: string;
+  user_id: string;
+  title: string;
+  description: string | null;
+  frequency: HabitFrequency;
+  target_count: number;
+  xp_reward: number;
+  created_at: string;
+}
+
+export interface HabitLog {
+  id: string;
+  habit_id: string;
+  user_id: string;
+  log_date: string;
+  current_count: number;
+  completed: boolean;
+  completed_at: string | null;
+  created_at: string;
+}
+
+export interface HabitWithLog extends Habit {
+  todayLog?: HabitLog | null;
+}
+
+export interface Reward {
+  id: string;
+  user_id: string;
+  title: string;
+  description: string | null;
+  shard_cost: number;
+  created_at: string;
+}
+
+export interface RewardClaim {
+  id: string;
+  reward_id: string;
+  user_id: string;
+  shards_spent: number;
+  claimed_at: string;
+}
+
+export interface RewardWithClaims extends Reward {
+  claims_count: number;
+}
+
 // XP rewards by difficulty
 export const XP_BY_DIFFICULTY: Record<TaskDifficulty, number> = {
   'Fácil': 10,
   'Média': 25,
   'Difícil': 50,
+};
+
+// Shards rewards by difficulty
+export const SHARDS_BY_DIFFICULTY: Record<TaskDifficulty, number> = {
+  'Fácil': 2,
+  'Média': 5,
+  'Difícil': 10,
 };
 
 // Calculate XP needed for next level
