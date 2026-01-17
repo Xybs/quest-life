@@ -382,6 +382,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      calculate_daily_streaks: { Args: never; Returns: Json }
       claim_reward: { Args: { p_reward_id: string }; Returns: Json }
       complete_task: { Args: { task_id: string }; Returns: Json }
       get_weekly_summary: { Args: never; Returns: Json }
