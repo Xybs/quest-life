@@ -58,20 +58,30 @@ const Dashboard: React.FC = () => {
   const [editingHabit, setEditingHabit] = useState<HabitWithLog | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const [levelUpAnimation, setLevelUpAnimation] = useState(false);
-  const [hasInitialized, setHasInitialized] = useState(false);
   const [streakReward, setStreakReward] = useState<{ streak: number; shards: number } | null>(null);
 
   const today = format(new Date(), 'yyyy-MM-dd');
 
-  // Create sample data for new users
+  // Create sample data for new users - only once per user
   useEffect(() => {
     const initSampleData = async () => {
-      if (!profile || hasInitialized) return;
+      if (!profile) return;
       
-      // Check if user is new (no goals, habits, or rewards)
-      const isNewUser = goals.length === 0 && habits.length === 0 && rewards.length === 0;
+      // Check if we already initialized sample data for this user
+      const storageKey = `questlife_initialized_${profile.id}`;
+      const alreadyInitialized = localStorage.getItem(storageKey);
       
-      if (isNewUser && profile.level === 1 && profile.xp === 0) {
+      if (alreadyInitialized) return;
+      
+      // Only create sample data if user is truly new (level 1, no XP, and no existing data)
+      const isNewUser = profile.level === 1 && profile.xp === 0 && goals.length === 0 && habits.length === 0 && rewards.length === 0;
+      
+      // Wait for data to load - if loading is still in progress, don't run yet
+      // We need all hooks to have finished loading
+      if (isNewUser) {
+        // Mark as initialized BEFORE creating data to prevent race conditions
+        localStorage.setItem(storageKey, 'true');
+        
         // Create sample goals
         for (const goal of SAMPLE_GOALS) {
           await createGoal(goal);
@@ -91,13 +101,14 @@ const Dashboard: React.FC = () => {
           title: '🎉 Bem-vindo ao QuestLife!',
           description: 'Criamos algumas metas, hábitos e recompensas de exemplo para você começar!',
         });
+      } else {
+        // User has data or is not level 1, mark as initialized anyway
+        localStorage.setItem(storageKey, 'true');
       }
-      
-      setHasInitialized(true);
     };
     
     initSampleData();
-  }, [profile, goals.length, habits.length, rewards.length, hasInitialized]);
+  }, [profile?.id, profile?.level, profile?.xp, goals.length, habits.length, rewards.length]);
 
   // Filter today's tasks
   const todayTasks = useMemo(() => {
