@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Target, ListTodo, LogOut, Sparkles, Repeat, Gift, User } from 'lucide-react';
+import { Home, Target, ListTodo, LogOut, Sparkles, Repeat, Gift, User, HelpCircle } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import LevelBadge from './LevelBadge';
@@ -18,6 +18,7 @@ const Navigation: React.FC = () => {
     { to: '/habitos', icon: Repeat, label: 'Hábitos' },
     { to: '/recompensas', icon: Gift, label: 'Recompensas' },
     { to: '/personagem', icon: User, label: 'Personagem' },
+    { to: '/ajuda', icon: HelpCircle, label: 'Ajuda' },
   ];
 
   return (
