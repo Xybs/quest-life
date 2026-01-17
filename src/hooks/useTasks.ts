@@ -125,8 +125,7 @@ export const useTasks = () => {
     leveledUp: boolean; 
     xpGained: number; 
     newLevel: number; 
-    newStreak?: number;
-    streakBonus?: number;
+    shardsGained: number;
   }> => {
     const { data, error } = await supabase.rpc('complete_task', { task_id: taskId });
 
@@ -136,8 +135,7 @@ export const useTasks = () => {
       leveled_up?: boolean; 
       xp_gained?: number; 
       new_level?: number;
-      new_streak?: number;
-      streak_bonus?: number;
+      shards_gained?: number;
     } | null;
 
     if (error || !result?.success) {
@@ -156,8 +154,7 @@ export const useTasks = () => {
       leveledUp: result.leveled_up ?? false,
       xpGained: result.xp_gained ?? 0,
       newLevel: result.new_level ?? 1,
-      newStreak: result.new_streak,
-      streakBonus: result.streak_bonus,
+      shardsGained: result.shards_gained ?? 0,
     };
   };
 

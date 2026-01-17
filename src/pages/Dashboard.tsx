@@ -130,12 +130,9 @@ const Dashboard: React.FC = () => {
     
     setShowConfetti(true);
     
-    // Check for streak reward
-    if (result.streakBonus && result.streakBonus > 0) {
-      setStreakReward({ streak: result.newStreak || 0, shards: result.streakBonus });
-    }
+    // Streak is now calculated at 23:59 by cron job, no immediate streak feedback
     
-    // Refresh profile to update streak display
+    // Refresh profile to update display
     await refreshProfile();
     
     if (result.leveledUp) {
