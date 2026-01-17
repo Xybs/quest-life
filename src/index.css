@@ -55,6 +55,10 @@
     --shard: 0 75% 55%;
     --shard-foreground: 60 9% 94%;
 
+    /* Streak - orange fire theme */
+    --streak: 25 95% 53%;
+    --streak-glow: 20 100% 60%;
+
     /* Difficulty colors */
     --difficulty-easy: 160 84% 39%;
     --difficulty-medium: 45 93% 58%;

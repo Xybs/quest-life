@@ -14,6 +14,9 @@ export interface Profile {
   level: number;
   xp: number;
   shards: number;
+  current_streak: number;
+  longest_streak: number;
+  last_task_completed_at: string | null;
   created_at: string;
 }
 
@@ -88,6 +91,31 @@ export interface RewardClaim {
 
 export interface RewardWithClaims extends Reward {
   claims_count: number;
+}
+
+export interface XpHistory {
+  id: string;
+  user_id: string;
+  source: string;
+  xp_amount: number;
+  created_at: string;
+}
+
+export interface Avatar {
+  user_id: string;
+  body: string;
+  outfit: string;
+  accessory: string;
+  background: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WeeklySummary {
+  total_xp: number;
+  tasks_completed: number;
+  current_streak: number;
+  longest_streak: number;
 }
 
 // XP rewards by difficulty

@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      avatar: {
+        Row: {
+          accessory: string
+          background: string
+          body: string
+          created_at: string
+          outfit: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          accessory?: string
+          background?: string
+          body?: string
+          created_at?: string
+          outfit?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          accessory?: string
+          background?: string
+          body?: string
+          created_at?: string
+          outfit?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       goals: {
         Row: {
           category: Database["public"]["Enums"]["goal_category"]
@@ -145,8 +175,11 @@ export type Database = {
         Row: {
           avatar: string | null
           created_at: string
+          current_streak: number
           id: string
+          last_task_completed_at: string | null
           level: number
+          longest_streak: number
           name: string
           shards: number
           xp: number
@@ -154,8 +187,11 @@ export type Database = {
         Insert: {
           avatar?: string | null
           created_at?: string
+          current_streak?: number
           id: string
+          last_task_completed_at?: string | null
           level?: number
+          longest_streak?: number
           name: string
           shards?: number
           xp?: number
@@ -163,8 +199,11 @@ export type Database = {
         Update: {
           avatar?: string | null
           created_at?: string
+          current_streak?: number
           id?: string
+          last_task_completed_at?: string | null
           level?: number
+          longest_streak?: number
           name?: string
           shards?: number
           xp?: number
@@ -302,6 +341,30 @@ export type Database = {
           },
         ]
       }
+      xp_history: {
+        Row: {
+          created_at: string
+          id: string
+          source: string
+          user_id: string
+          xp_amount: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          source: string
+          user_id: string
+          xp_amount: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          source?: string
+          user_id?: string
+          xp_amount?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -309,6 +372,7 @@ export type Database = {
     Functions: {
       claim_reward: { Args: { p_reward_id: string }; Returns: Json }
       complete_task: { Args: { task_id: string }; Returns: Json }
+      get_weekly_summary: { Args: never; Returns: Json }
       increment_habit: { Args: { p_habit_id: string }; Returns: Json }
       reset_daily_tasks: { Args: never; Returns: undefined }
     }

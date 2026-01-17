@@ -10,6 +10,10 @@ import Navigation from '@/components/Navigation';
 import LevelBadge from '@/components/LevelBadge';
 import XpProgressBar from '@/components/XpProgressBar';
 import { ShardsBadge } from '@/components/ShardsBadge';
+import StreakBadge from '@/components/StreakBadge';
+import WeeklySummaryCard from '@/components/WeeklySummaryCard';
+import AvatarCustomizer from '@/components/AvatarCustomizer';
+import StreakRewardToast from '@/components/StreakRewardToast';
 import TaskCard from '@/components/TaskCard';
 import TaskFormDialog from '@/components/TaskFormDialog';
 import GoalFormDialog from '@/components/GoalFormDialog';
@@ -40,7 +44,7 @@ const SAMPLE_REWARDS = [
 ];
 
 const Dashboard: React.FC = () => {
-  const { profile } = useAuth();
+  const { profile, refreshProfile } = useAuth();
   const { tasks, completeTask, createTask, updateTask } = useTasks();
   const { goals, createGoal } = useGoals();
   const { habits, incrementHabit, createHabit, updateHabit, deleteHabit } = useHabits();
@@ -55,6 +59,7 @@ const Dashboard: React.FC = () => {
   const [showConfetti, setShowConfetti] = useState(false);
   const [levelUpAnimation, setLevelUpAnimation] = useState(false);
   const [hasInitialized, setHasInitialized] = useState(false);
+  const [streakReward, setStreakReward] = useState<{ streak: number; shards: number } | null>(null);
 
   const today = format(new Date(), 'yyyy-MM-dd');
 
@@ -113,6 +118,14 @@ const Dashboard: React.FC = () => {
     const result = await completeTask(taskId);
     
     setShowConfetti(true);
+    
+    // Check for streak reward
+    if (result.streakBonus && result.streakBonus > 0) {
+      setStreakReward({ streak: result.newStreak || 0, shards: result.streakBonus });
+    }
+    
+    // Refresh profile to update streak display
+    await refreshProfile();
     
     if (result.leveledUp) {
       setLevelUpAnimation(true);
@@ -174,6 +187,15 @@ const Dashboard: React.FC = () => {
       <Navigation />
       <Confetti active={showConfetti} onComplete={() => setShowConfetti(false)} />
       
+      {/* Streak Reward Toast */}
+      {streakReward && (
+        <StreakRewardToast
+          streak={streakReward.streak}
+          shardsEarned={streakReward.shards}
+          onComplete={() => setStreakReward(null)}
+        />
+      )}
+      
       <main className="container mx-auto px-4 pt-28 md:pt-24">
         {/* Welcome Header */}
         <div className="mb-8 fade-in-up">
@@ -185,7 +207,7 @@ const Dashboard: React.FC = () => {
           </p>
         </div>
 
-        {/* Level Card */}
+        {/* Level Card with Streak */}
         <div className="glass-card p-6 mb-8 fade-in-up" style={{ animationDelay: '0.1s' }}>
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-4">
             <LevelBadge level={profile.level} animate={levelUpAnimation} size="lg" />
@@ -195,13 +217,26 @@ const Dashboard: React.FC = () => {
                 Continue completando tarefas para subir de nível!
               </p>
             </div>
-            <ShardsBadge shards={profile.shards} size="lg" />
+            <div className="flex items-center gap-4">
+              <StreakBadge streak={profile.current_streak || 0} size="lg" />
+              <ShardsBadge shards={profile.shards} size="lg" />
+            </div>
           </div>
           <XpProgressBar xp={profile.xp} level={profile.level} />
         </div>
 
+        {/* Weekly Summary */}
+        <div className="mb-8 fade-in-up" style={{ animationDelay: '0.15s' }}>
+          <WeeklySummaryCard />
+        </div>
+
+        {/* Avatar Section */}
+        <div className="mb-8 fade-in-up" style={{ animationDelay: '0.2s' }}>
+          <AvatarCustomizer />
+        </div>
+
         {/* Quick Actions */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 fade-in-up" style={{ animationDelay: '0.2s' }}>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 fade-in-up" style={{ animationDelay: '0.25s' }}>
           <Button
             onClick={() => setShowGoalForm(true)}
             variant="outline"

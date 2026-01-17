@@ -121,10 +121,24 @@ export const useTasks = () => {
     fetchTasks();
   };
 
-  const completeTask = async (taskId: string): Promise<{ leveledUp: boolean; xpGained: number; newLevel: number }> => {
+  const completeTask = async (taskId: string): Promise<{ 
+    leveledUp: boolean; 
+    xpGained: number; 
+    newLevel: number; 
+    newStreak?: number;
+    streakBonus?: number;
+  }> => {
     const { data, error } = await supabase.rpc('complete_task', { task_id: taskId });
 
-    const result = data as { success: boolean; error?: string; leveled_up?: boolean; xp_gained?: number; new_level?: number } | null;
+    const result = data as { 
+      success: boolean; 
+      error?: string; 
+      leveled_up?: boolean; 
+      xp_gained?: number; 
+      new_level?: number;
+      new_streak?: number;
+      streak_bonus?: number;
+    } | null;
 
     if (error || !result?.success) {
       toast({
@@ -142,6 +156,8 @@ export const useTasks = () => {
       leveledUp: result.leveled_up ?? false,
       xpGained: result.xp_gained ?? 0,
       newLevel: result.new_level ?? 1,
+      newStreak: result.new_streak,
+      streakBonus: result.streak_bonus,
     };
   };
 
