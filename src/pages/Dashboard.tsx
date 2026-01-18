@@ -4,8 +4,8 @@ import { useTasks } from '@/hooks/useTasks';
 import { useGoals } from '@/hooks/useGoals';
 import { useHabits } from '@/hooks/useHabits';
 import { useRewards } from '@/hooks/useRewards';
-import { Task } from '@/types/database';
-import type { HabitWithLog } from '@/types/database';
+import { Task, CHARACTER_CLASSES } from '@/types/database';
+import type { HabitWithLog, CharacterClass } from '@/types/database';
 import Navigation from '@/components/Navigation';
 import LevelBadge from '@/components/LevelBadge';
 import XpProgressBar from '@/components/XpProgressBar';
@@ -21,9 +21,12 @@ import { HabitCard } from '@/components/HabitCard';
 import EmptyState from '@/components/EmptyState';
 import Confetti from '@/components/Confetti';
 import { Button } from '@/components/ui/button';
-import { Plus, Target, ListTodo, Sparkles, Repeat, Gift } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
+import { Plus, Target, ListTodo, Sparkles, Repeat, Gift, Heart, Shield, Sword } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
+import { supabase } from '@/integrations/supabase/client';
+import { Link } from 'react-router-dom';
 
 // Sample data for new users
 const SAMPLE_GOALS = [
@@ -41,6 +44,83 @@ const SAMPLE_REWARDS = [
   { title: '🍕 Pedir comida favorita', description: 'Celebrar conquistas importantes', shard_cost: 50 },
   { title: '🎮 1 hora de jogos', description: 'Relaxar após completar tarefas', shard_cost: 20 },
 ];
+
+// Class icons mapping
+const CLASS_ICONS: Record<CharacterClass, React.ReactNode> = {
+  'Healer': <Heart className="h-4 w-4" />,
+  'Tank': <Shield className="h-4 w-4" />,
+  'Dano': <Sword className="h-4 w-4" />,
+};
+
+// Avatar Preview Component
+const AvatarPreview: React.FC<{ userId: string; characterClass: CharacterClass }> = ({ userId, characterClass }) => {
+  const [avatarData, setAvatarData] = useState<{
+    gender: string;
+    base_id: string;
+    background_color: string;
+  } | null>(null);
+
+  useEffect(() => {
+    const fetchAvatar = async () => {
+      const { data } = await supabase
+        .from('avatar')
+        .select('gender, base_id, background_color')
+        .eq('user_id', userId)
+        .maybeSingle();
+      
+      if (data) {
+        setAvatarData(data);
+      }
+    };
+    fetchAvatar();
+  }, [userId]);
+
+  const classInfo = CHARACTER_CLASSES[characterClass];
+  const classIcon = CLASS_ICONS[characterClass];
+
+  return (
+    <div className="relative group-hover:scale-105 transition-transform">
+      {/* Avatar Image */}
+      <div
+        className="relative rounded-xl overflow-hidden border-4 border-primary/30 shadow-lg"
+        style={{
+          width: 120,
+          height: 120,
+          backgroundColor: avatarData?.background_color || '#3b82f6',
+        }}
+      >
+        {avatarData?.base_id && (
+          <img
+            src={`/avatars/base/${avatarData.base_id}.png`}
+            alt="Avatar"
+            className="w-full h-full object-contain"
+            style={{ imageRendering: 'pixelated' }}
+          />
+        )}
+        
+        {/* Class Badge */}
+        <div 
+          className="absolute bottom-1 right-1 p-1.5 rounded-full bg-background/90 border border-border shadow-sm"
+          title={`${classInfo.name}: ${classInfo.bonus}`}
+        >
+          {classIcon}
+        </div>
+      </div>
+      
+      {/* Class Name */}
+      <div className="mt-2 text-center">
+        <span className="text-xs font-medium text-muted-foreground">
+          {classInfo.emoji} {classInfo.name}
+        </span>
+      </div>
+      
+      {/* Hover hint */}
+      <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-xs text-muted-foreground whitespace-nowrap">
+        Clique para editar
+      </div>
+    </div>
+  );
+};
 
 const Dashboard: React.FC = () => {
   const { profile, refreshProfile } = useAuth();
@@ -214,22 +294,55 @@ const Dashboard: React.FC = () => {
           </p>
         </div>
 
-        {/* Level Card with Streak */}
+        {/* Avatar + Progress Card */}
         <div className="glass-card p-6 mb-8 fade-in-up" style={{ animationDelay: '0.1s' }}>
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-4">
-            <LevelBadge level={profile.level} animate={levelUpAnimation} size="lg" />
-            <div className="flex-1">
-              <h2 className="text-lg font-semibold">Seu progresso</h2>
-              <p className="text-sm text-muted-foreground">
-                Continue completando tarefas para subir de nível!
-              </p>
-            </div>
-            <div className="flex items-center gap-4">
-              <StreakBadge streak={profile.current_streak || 0} size="lg" />
-              <ShardsBadge shards={profile.shards} size="lg" />
+          <div className="flex flex-col md:flex-row gap-6">
+            {/* Avatar Preview */}
+            <Link to="/avatar" className="flex-shrink-0 group">
+              <AvatarPreview userId={profile.id} characterClass={profile.class as CharacterClass} />
+            </Link>
+
+            {/* Stats */}
+            <div className="flex-1 space-y-4">
+              {/* Level and Badges Row */}
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <LevelBadge level={profile.level} animate={levelUpAnimation} size="lg" />
+                <div className="flex-1">
+                  <h2 className="text-lg font-semibold">Seu progresso</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Continue completando tarefas para subir de nível!
+                  </p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <StreakBadge streak={profile.current_streak || 0} size="lg" />
+                  <ShardsBadge shards={profile.shards} size="lg" />
+                </div>
+              </div>
+
+              {/* XP Progress */}
+              <XpProgressBar xp={profile.xp} level={profile.level} />
+
+              {/* HP Bar */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Heart className="h-4 w-4 text-red-500" />
+                    <span className="text-sm font-medium">Vida</span>
+                  </div>
+                  <span className="text-sm font-bold text-red-500">{profile.hp}/50 HP</span>
+                </div>
+                <Progress 
+                  value={(profile.hp / 50) * 100} 
+                  className="h-3 [&>div]:bg-gradient-to-r [&>div]:from-red-600 [&>div]:to-red-400" 
+                />
+                {profile.hp < 50 && (
+                  <p className="text-xs text-muted-foreground">
+                    ⚠️ Complete todas as tarefas diárias para evitar perder HP!
+                  </p>
+                )}
+              </div>
             </div>
           </div>
-          <XpProgressBar xp={profile.xp} level={profile.level} />
         </div>
 
         {/* Weekly Summary */}
