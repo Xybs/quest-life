@@ -141,16 +141,13 @@ const Dashboard: React.FC = () => {
 
   const today = format(new Date(), 'yyyy-MM-dd');
 
-  // Create sample data for new users - only once per user
+  // Create sample data for new users - using database flag to prevent race conditions
   useEffect(() => {
     const initSampleData = async () => {
       if (!profile) return;
       
-      // Check if we already initialized sample data for this user
-      const storageKey = `questlife_initialized_${profile.id}`;
-      const alreadyInitialized = localStorage.getItem(storageKey);
-      
-      if (alreadyInitialized) return;
+      // Check if user is already initialized in the database (prevents race condition)
+      if (profile.initialized) return;
       
       // Only create sample data if user is truly new (level 1, no XP, and no existing data)
       const isNewUser = profile.level === 1 && profile.xp === 0 && goals.length === 0 && habits.length === 0 && rewards.length === 0;
@@ -158,8 +155,16 @@ const Dashboard: React.FC = () => {
       // Wait for data to load - if loading is still in progress, don't run yet
       // We need all hooks to have finished loading
       if (isNewUser) {
-        // Mark as initialized BEFORE creating data to prevent race conditions
-        localStorage.setItem(storageKey, 'true');
+        // Mark as initialized in database BEFORE creating data to prevent race conditions
+        const { error: updateError } = await supabase
+          .from('profiles')
+          .update({ initialized: true })
+          .eq('id', profile.id);
+        
+        if (updateError) {
+          console.error('Error marking profile as initialized:', updateError.code || 'UNKNOWN_ERROR');
+          return;
+        }
         
         // Create sample goals
         for (const goal of SAMPLE_GOALS) {
@@ -176,18 +181,24 @@ const Dashboard: React.FC = () => {
           await createReward(reward);
         }
         
+        // Refresh profile to get the updated initialized flag
+        await refreshProfile();
+        
         toast({
           title: '🎉 Bem-vindo ao QuestLife!',
           description: 'Criamos algumas metas, hábitos e recompensas de exemplo para você começar!',
         });
-      } else {
+      } else if (!profile.initialized) {
         // User has data or is not level 1, mark as initialized anyway
-        localStorage.setItem(storageKey, 'true');
+        await supabase
+          .from('profiles')
+          .update({ initialized: true })
+          .eq('id', profile.id);
       }
     };
     
     initSampleData();
-  }, [profile?.id, profile?.level, profile?.xp, goals.length, habits.length, rewards.length]);
+  }, [profile?.id, profile?.level, profile?.xp, profile?.initialized, goals.length, habits.length, rewards.length]);
 
   // Filter today's tasks
   const todayTasks = useMemo(() => {

@@ -30,7 +30,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .maybeSingle();
     
     if (error) {
-      console.error('Error fetching profile:', error);
+      // Sanitize error logging - only log error code
+      console.error('Error fetching profile:', error.code || 'UNKNOWN_ERROR');
       return null;
     }
     return data as Profile | null;
@@ -111,7 +112,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
 
       if (profileError) {
-        console.error('Error creating profile:', profileError);
+        console.error('Error creating profile:', profileError.code || 'UNKNOWN_ERROR');
         return { error: profileError };
       }
 
@@ -134,7 +135,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
 
       if (avatarError) {
-        console.error('Error creating avatar:', avatarError);
+        console.error('Error creating avatar:', avatarError.code || 'UNKNOWN_ERROR');
       }
 
       // Create sample tasks
