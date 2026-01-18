@@ -83,6 +83,27 @@ export type Database = {
         }
         Relationships: []
       }
+      bodies: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string
+          name?: string
+        }
+        Relationships: []
+      }
       goals: {
         Row: {
           category: Database["public"]["Enums"]["goal_category"]
@@ -210,6 +231,27 @@ export type Database = {
           },
         ]
       }
+      heads: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string
+          name?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar: string | null
@@ -221,6 +263,8 @@ export type Database = {
           level: number
           longest_streak: number
           name: string
+          selected_body_id: string | null
+          selected_head_id: string | null
           shards: number
           xp: number
         }
@@ -234,6 +278,8 @@ export type Database = {
           level?: number
           longest_streak?: number
           name: string
+          selected_body_id?: string | null
+          selected_head_id?: string | null
           shards?: number
           xp?: number
         }
@@ -247,10 +293,27 @@ export type Database = {
           level?: number
           longest_streak?: number
           name?: string
+          selected_body_id?: string | null
+          selected_head_id?: string | null
           shards?: number
           xp?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_selected_body_id_fkey"
+            columns: ["selected_body_id"]
+            isOneToOne: false
+            referencedRelation: "bodies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_selected_head_id_fkey"
+            columns: ["selected_head_id"]
+            isOneToOne: false
+            referencedRelation: "heads"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reward_claims: {
         Row: {
