@@ -11,11 +11,11 @@ export const HAIR_OPTIONS = {
     { id: 'hair_m_05', name: 'Azul', src: '/avatars/heads/male_05.png' },
   ],
   Feminino: [
-    { id: 'hair_f_01', name: 'Ruivo', src: '/avatars/heads/female_01.png' },
-    { id: 'hair_f_02', name: 'Curto', src: '/avatars/heads/female_02.png' },
-    { id: 'hair_f_03', name: 'Loiro', src: '/avatars/heads/female_03.png' },
-    { id: 'hair_f_04', name: 'Castanho', src: '/avatars/heads/female_04.png' },
-    { id: 'hair_f_05', name: 'Preto', src: '/avatars/heads/female_05.png' },
+    { id: 'hair_f_01', name: 'Ruivo Longo', src: '/avatars/heads/female_01.png' },
+    { id: 'hair_f_02', name: 'Loiro Rabo', src: '/avatars/heads/female_02.png' },
+    { id: 'hair_f_03', name: 'Castanho', src: '/avatars/heads/female_03.png' },
+    { id: 'hair_f_04', name: 'Prateado', src: '/avatars/heads/female_04.png' },
+    { id: 'hair_f_05', name: 'Roxo', src: '/avatars/heads/female_05.png' },
   ],
 };
 
