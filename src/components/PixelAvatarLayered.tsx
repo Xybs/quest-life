@@ -1,31 +1,21 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 
-// Sprite sheet: /avatars/spritesheet.png
-// Image dimensions: approximately 800x500
-// Layout:
-// Row 1 (6 male hairs): starts around y=30, each ~85px wide, ~85px tall
-// Row 2 (5 female hairs): starts around y=130, each ~85px wide, ~85px tall  
-// Row 3 (2 bases + 4 outfits): starts around y=260
-
-const SPRITE_SHEET = '/avatars/spritesheet.png';
-
-// Measured positions from sprite sheet
+// Individual head/hair images
 export const HAIR_OPTIONS = {
   Masculino: [
-    { id: 'hair_m_01', name: 'Curto', x: 50, y: 28, w: 75, h: 75 },
-    { id: 'hair_m_02', name: 'Médio', x: 150, y: 28, w: 75, h: 75 },
-    { id: 'hair_m_03', name: 'Azul', x: 262, y: 28, w: 75, h: 75 },
-    { id: 'hair_m_04', name: 'Preto', x: 372, y: 28, w: 75, h: 75 },
-    { id: 'hair_m_05', name: 'Castanho', x: 480, y: 28, w: 75, h: 75 },
-    { id: 'hair_m_06', name: 'Ondulado', x: 590, y: 28, w: 75, h: 75 },
+    { id: 'hair_m_01', name: 'Castanho Curto', src: '/avatars/heads/male_01.png' },
+    { id: 'hair_m_02', name: 'Castanho Espetado', src: '/avatars/heads/male_02.png' },
+    { id: 'hair_m_03', name: 'Preto', src: '/avatars/heads/male_03.png' },
+    { id: 'hair_m_04', name: 'Castanho Ondulado', src: '/avatars/heads/male_04.png' },
+    { id: 'hair_m_05', name: 'Azul', src: '/avatars/heads/male_05.png' },
   ],
   Feminino: [
-    { id: 'hair_f_01', name: 'Ruivo', x: 50, y: 130, w: 80, h: 85 },
-    { id: 'hair_f_02', name: 'Curto', x: 150, y: 130, w: 75, h: 85 },
-    { id: 'hair_f_03', name: 'Loiro', x: 262, y: 130, w: 85, h: 85 },
-    { id: 'hair_f_04', name: 'Castanho', x: 372, y: 130, w: 75, h: 85 },
-    { id: 'hair_f_05', name: 'Preto', x: 480, y: 130, w: 75, h: 85 },
+    { id: 'hair_f_01', name: 'Ruivo', src: '/avatars/heads/female_01.png' },
+    { id: 'hair_f_02', name: 'Curto', src: '/avatars/heads/female_02.png' },
+    { id: 'hair_f_03', name: 'Loiro', src: '/avatars/heads/female_03.png' },
+    { id: 'hair_f_04', name: 'Castanho', src: '/avatars/heads/female_04.png' },
+    { id: 'hair_f_05', name: 'Preto', src: '/avatars/heads/female_05.png' },
   ],
 };
 
@@ -114,6 +104,11 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
   // Get the outfit sprite
   const selectedOutfit = OUTFIT_OPTIONS[topId] || OUTFIT_OPTIONS.outfit_01;
 
+  // Head size for scaling
+  const headSize = 70 * scale;
+  const outfitHeight = selectedOutfit.h * scale;
+  const outfitWidth = selectedOutfit.w * scale;
+
   return (
     <div
       className={cn(
@@ -130,12 +125,12 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
       <div 
         className="relative"
         style={{
-          width: selectedOutfit.w * scale,
-          height: (selectedOutfit.h + 30) * scale, // Extra space for hair overlap
+          width: outfitWidth,
+          height: outfitHeight + headSize * 0.5, // Overlap head with body
           marginBottom: 8,
         }}
       >
-        {/* Outfit/Body layer */}
+        {/* Outfit/Body layer - using spritesheet */}
         <div
           style={{
             position: 'absolute',
@@ -149,8 +144,8 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
           }}
         >
           <img
-            src={SPRITE_SHEET}
-            alt="Sprite sheet"
+            src="/avatars/spritesheet.png"
+            alt="Outfit"
             draggable={false}
             style={{
               position: 'absolute',
@@ -163,33 +158,24 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
           />
         </div>
 
-        {/* Hair layer - positioned on top of body */}
-        <div
+        {/* Head layer - using individual images */}
+        <img
+          src={selectedHair.src}
+          alt="Head"
+          draggable={false}
           style={{
             position: 'absolute',
             top: 0,
             left: '50%',
-            width: selectedHair.w,
-            height: selectedHair.h,
-            overflow: 'hidden',
-            transform: `translateX(-50%) scale(${scale})`,
-            transformOrigin: 'top center',
+            width: headSize,
+            height: headSize,
+            transform: 'translateX(-50%)',
+            imageRendering: 'pixelated',
+            userSelect: 'none',
+            pointerEvents: 'none',
+            objectFit: 'contain',
           }}
-        >
-          <img
-            src={SPRITE_SHEET}
-            alt="Sprite sheet"
-            draggable={false}
-            style={{
-              position: 'absolute',
-              left: -selectedHair.x,
-              top: -selectedHair.y,
-              imageRendering: 'pixelated',
-              userSelect: 'none',
-              pointerEvents: 'none',
-            }}
-          />
-        </div>
+        />
       </div>
     </div>
   );
