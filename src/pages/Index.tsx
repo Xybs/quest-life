@@ -1,7 +1,7 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import Dashboard from './Dashboard';
+import Landing from './Landing';
 import { Loader2 } from 'lucide-react';
 
 const Index: React.FC = () => {
@@ -16,7 +16,7 @@ const Index: React.FC = () => {
   }
 
   if (!user) {
-    return <Navigate to="/auth" replace />;
+    return <Landing />;
   }
 
   return <Dashboard />;
