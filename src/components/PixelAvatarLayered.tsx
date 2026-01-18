@@ -19,10 +19,10 @@ export const HAIR_OPTIONS = {
   ],
 };
 
-// Body bases (nude bodies without clothes - for future use with skin tones)
+// Body bases (nude bodies without clothes)
 export const BODY_OPTIONS = {
-  Masculino: { id: 'base_m_01', x: 50, y: 260, w: 60, h: 140 },
-  Feminino: { id: 'base_f_01', x: 145, y: 260, w: 60, h: 140 },
+  Masculino: { id: 'base_m_01', src: '/avatars/bodies/male_base.png' },
+  Feminino: { id: 'base_f_01', src: '/avatars/bodies/female_base.png' },
 };
 
 // Complete outfit sprites (body + clothes, no head)
