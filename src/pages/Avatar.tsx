@@ -12,16 +12,40 @@ import { toast } from 'sonner';
 
 type CharacterClass = 'Tank' | 'Healer' | 'DPS';
 
-// Character image options - these are the full character sprites (2 per gender)
-const CHARACTER_OPTIONS = {
-  Masculino: [
-    { id: 'char_m_01', name: 'Guerreiro' },
-    { id: 'char_m_02', name: 'Mago Negro' },
-  ],
-  Feminino: [
-    { id: 'char_f_01', name: 'Guerreira' },
-    { id: 'char_f_02', name: 'Maga Vermelha' },
-  ],
+// Character options organized by type and gender
+const CHARACTER_OPTIONS_BY_CLASS = {
+  Tank: {
+    Masculino: [
+      { id: 'tank_m_01', name: 'Cavaleiro' },
+      { id: 'tank_m_02', name: 'Paladino' },
+      { id: 'char_m_01', name: 'Guerreiro' },
+    ],
+    Feminino: [
+      { id: 'tank_f_01', name: 'Cavaleira' },
+      { id: 'tank_f_02', name: 'Paladina' },
+      { id: 'char_f_01', name: 'Guerreira' },
+    ],
+  },
+  Healer: {
+    Masculino: [
+      { id: 'healer_m_01', name: 'Mago Branco' },
+    ],
+    Feminino: [
+      { id: 'healer_f_01', name: 'Maga Branca' },
+      { id: 'char_f_02', name: 'Maga Vermelha' },
+    ],
+  },
+  DPS: {
+    Masculino: [
+      { id: 'dps_m_01', name: 'Mago Negro' },
+      { id: 'dps_m_02', name: 'Ladino' },
+      { id: 'char_m_02', name: 'Mago Arcano' },
+    ],
+    Feminino: [
+      { id: 'dps_f_01', name: 'Maga Vermelha' },
+      { id: 'dps_f_02', name: 'Ninja' },
+    ],
+  },
 };
 
 const CLASS_OPTIONS: { id: CharacterClass; name: string; description: string }[] = [
@@ -76,12 +100,21 @@ export default function Avatar() {
 
   const handleGenderChange = (newGender: Gender) => {
     const genderUpdates = switchGender(newGender);
-    const characterOptions = CHARACTER_OPTIONS[newGender];
+    const charOptions = CHARACTER_OPTIONS_BY_CLASS[selectedClass][newGender];
     setFormData((prev) => ({
       ...prev,
       gender: newGender,
       base_id: genderUpdates.base_id,
-      character_id: characterOptions[0].id,
+      character_id: charOptions[0]?.id || 'tank_m_01',
+    }));
+  };
+
+  const handleClassChange = (newClass: CharacterClass) => {
+    setSelectedClass(newClass);
+    const charOptions = CHARACTER_OPTIONS_BY_CLASS[newClass][formData.gender];
+    setFormData((prev) => ({
+      ...prev,
+      character_id: charOptions[0]?.id || 'tank_m_01',
     }));
   };
 
@@ -127,7 +160,7 @@ export default function Avatar() {
     );
   }
 
-  const characterOptions = CHARACTER_OPTIONS[formData.gender];
+  const characterOptions = CHARACTER_OPTIONS_BY_CLASS[selectedClass][formData.gender];
 
   return (
     <div className="min-h-screen bg-background">
@@ -234,7 +267,7 @@ export default function Avatar() {
                   <Button
                     key={cls.id}
                     variant={selectedClass === cls.id ? 'default' : 'outline'}
-                    onClick={() => setSelectedClass(cls.id)}
+                    onClick={() => handleClassChange(cls.id)}
                     className="flex-1"
                   >
                     <div className="flex flex-col items-center">
