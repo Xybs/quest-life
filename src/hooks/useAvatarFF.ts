@@ -33,6 +33,8 @@ export const BASE_OPTIONS = {
   ],
   Feminino: [
     { id: 'base_f_01', name: 'Guerreira' },
+    { id: 'base_f_02', name: 'Assassina' },
+    { id: 'base_f_03', name: 'Maga' },
   ],
 };
 
