@@ -10,10 +10,12 @@ export interface AvatarData {
   gender: Gender;
   base_id: string;
   hair_id: string;
+  hair_color: string;
   top_id: string;
   bottom_id: string;
   boots_id: string;
   weapon_id: string | null;
+  accessory_id: string | null;
   palette_skin: string;
   palette_top: string;
   palette_bottom: string;
@@ -22,7 +24,7 @@ export interface AvatarData {
   shorts: boolean;
 }
 
-// Preset options
+// Hair options by gender
 export const HAIR_OPTIONS = {
   Masculino: [
     { id: 'hair_m_01', name: 'Curto' },
@@ -36,6 +38,16 @@ export const HAIR_OPTIONS = {
   ],
 };
 
+// Hair color palettes
+export const HAIR_PALETTES = [
+  { id: 'hair_pal_01', name: 'Castanho', color: '#5c3d2e' },
+  { id: 'hair_pal_02', name: 'Preto', color: '#1a1a1a' },
+  { id: 'hair_pal_03', name: 'Loiro', color: '#d4a574' },
+  { id: 'hair_pal_04', name: 'Ruivo', color: '#b54a2b' },
+  { id: 'hair_pal_05', name: 'Cinza', color: '#6b7280' },
+];
+
+// Skin tone palettes
 export const SKIN_PALETTES = [
   { id: 'skin_01', name: 'Clara', color: '#fad5b5' },
   { id: 'skin_02', name: 'Média', color: '#d4a574' },
@@ -43,12 +55,14 @@ export const SKIN_PALETTES = [
   { id: 'skin_04', name: 'Morena', color: '#c68642' },
 ];
 
+// Top clothing options
 export const TOP_OPTIONS = [
   { id: 'top_01', name: 'Camisa Básica' },
   { id: 'top_02', name: 'Túnica' },
-  { id: 'top_03', name: 'Armadura Leve' },
+  { id: 'top_03', name: 'Colete' },
 ];
 
+// Top color palettes
 export const TOP_PALETTES = [
   { id: 'top_pal_01', name: 'Azul', color: '#3b82f6' },
   { id: 'top_pal_02', name: 'Vermelho', color: '#ef4444' },
@@ -57,6 +71,13 @@ export const TOP_PALETTES = [
   { id: 'top_pal_05', name: 'Branco', color: '#f8fafc' },
 ];
 
+// Bottom clothing options
+export const BOTTOM_OPTIONS = [
+  { id: 'pants_01', name: 'Calça' },
+  { id: 'shorts_01', name: 'Shorts' },
+];
+
+// Bottom color palettes
 export const BOTTOM_PALETTES = [
   { id: 'bottom_pal_01', name: 'Azul Escuro', color: '#1e3a5f' },
   { id: 'bottom_pal_02', name: 'Marrom', color: '#78350f' },
@@ -64,18 +85,21 @@ export const BOTTOM_PALETTES = [
   { id: 'bottom_pal_04', name: 'Bege', color: '#d4a574' },
 ];
 
+// Boots options
 export const BOOTS_OPTIONS = [
   { id: 'boots_01', name: 'Botas Simples' },
   { id: 'boots_02', name: 'Botas de Couro' },
   { id: 'boots_03', name: 'Sandálias' },
 ];
 
+// Boots color palettes
 export const BOOTS_PALETTES = [
   { id: 'boots_pal_01', name: 'Marrom', color: '#78350f' },
   { id: 'boots_pal_02', name: 'Preto', color: '#111827' },
   { id: 'boots_pal_03', name: 'Bege', color: '#d4a574' },
 ];
 
+// Background colors
 export const BACKGROUND_COLORS = [
   { id: 'bg_01', name: 'Céu', color: '#0ea5e9' },
   { id: 'bg_02', name: 'Floresta', color: '#166534' },
@@ -89,11 +113,13 @@ const DEFAULT_AVATAR: Omit<AvatarData, 'user_id'> = {
   gender: 'Masculino',
   base_id: 'base_m_01',
   hair_id: 'hair_m_01',
+  hair_color: 'hair_pal_01',
   top_id: 'top_01',
   bottom_id: 'pants_01',
   boots_id: 'boots_01',
   weapon_id: null,
-  palette_skin: 'skin_01',
+  accessory_id: null,
+  palette_skin: 'skin_02',
   palette_top: 'top_pal_01',
   palette_bottom: 'bottom_pal_01',
   palette_boots: 'boots_pal_01',
@@ -177,9 +203,11 @@ export function useAvatarFF() {
     saveAvatar,
     switchGender,
     HAIR_OPTIONS,
+    HAIR_PALETTES,
     SKIN_PALETTES,
     TOP_OPTIONS,
     TOP_PALETTES,
+    BOTTOM_OPTIONS,
     BOTTOM_PALETTES,
     BOOTS_OPTIONS,
     BOOTS_PALETTES,
