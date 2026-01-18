@@ -10,7 +10,6 @@ import Goals from "./pages/Goals";
 import Tasks from "./pages/Tasks";
 import Habits from "./pages/Habits";
 import Rewards from "./pages/Rewards";
-import Character from "./pages/Character";
 import Help from "./pages/Help";
 import NotFound from "./pages/NotFound";
 
@@ -30,7 +29,6 @@ const App = () => (
             <Route path="/tarefas" element={<Tasks />} />
             <Route path="/habitos" element={<Habits />} />
             <Route path="/recompensas" element={<Rewards />} />
-            <Route path="/personagem" element={<Character />} />
             <Route path="/ajuda" element={<Help />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

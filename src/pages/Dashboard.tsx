@@ -12,7 +12,6 @@ import XpProgressBar from '@/components/XpProgressBar';
 import { ShardsBadge } from '@/components/ShardsBadge';
 import StreakBadge from '@/components/StreakBadge';
 import WeeklySummaryCard from '@/components/WeeklySummaryCard';
-import AvatarCustomizer from '@/components/AvatarCustomizer';
 import StreakRewardToast from '@/components/StreakRewardToast';
 import TaskCard from '@/components/TaskCard';
 import TaskFormDialog from '@/components/TaskFormDialog';
@@ -238,10 +237,6 @@ const Dashboard: React.FC = () => {
           <WeeklySummaryCard />
         </div>
 
-        {/* Avatar Section */}
-        <div className="mb-8 fade-in-up" style={{ animationDelay: '0.2s' }}>
-          <AvatarCustomizer />
-        </div>
 
         {/* Quick Actions */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 fade-in-up" style={{ animationDelay: '0.25s' }}>
