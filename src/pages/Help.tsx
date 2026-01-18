@@ -2,6 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import Navigation from '@/components/Navigation';
 import { 
   Zap, 
   Flame, 
@@ -16,12 +17,15 @@ import {
   Clock,
   Gift,
   Star,
-  HelpCircle
+  HelpCircle,
+  Skull
 } from 'lucide-react';
 
 const Help = () => {
   return (
-    <div className="min-h-screen bg-background p-4 pb-24 md:pb-8">
+    <div className="min-h-screen bg-background">
+      <Navigation />
+      <div className="p-4 pb-24 md:pb-8 pt-28 md:pt-24">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
@@ -344,6 +348,50 @@ const Help = () => {
             </AccordionContent>
           </AccordionItem>
 
+          {/* Health System */}
+          <AccordionItem value="health" className="border rounded-lg px-4">
+            <AccordionTrigger className="hover:no-underline">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-full bg-red-500/20">
+                  <Heart className="h-5 w-5 text-red-500" />
+                </div>
+                <div className="text-left">
+                  <h3 className="font-semibold">Sistema de Vida (HP)</h3>
+                  <p className="text-sm text-muted-foreground">Cuide da saúde do seu personagem</p>
+                </div>
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="pt-4 space-y-4">
+              <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20">
+                <div className="flex items-center gap-2 mb-2">
+                  <Heart className="h-5 w-5 text-red-500" />
+                  <h4 className="font-medium text-red-700">Vida Máxima: 50 HP</h4>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Todos os personagens têm 50 pontos de vida, independente do nível.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="font-medium">Como perder HP:</h4>
+                <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                  <li>Ao final do dia, tarefas diárias não completadas causam <strong>-5 HP cada</strong> (máximo -25 HP)</li>
+                  <li>O cálculo é feito às 23:59 junto com o streak</li>
+                </ul>
+              </div>
+
+              <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/20">
+                <div className="flex items-center gap-2 mb-2">
+                  <Skull className="h-5 w-5 text-destructive" />
+                  <h4 className="font-medium text-destructive">Morte (HP = 0)</h4>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Se sua vida chegar a 0, você perde <strong>50 XP</strong> e <strong>todos os Shards</strong> acumulados. A vida é restaurada para 50 HP.
+                </p>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+
           {/* Character Classes */}
           <AccordionItem value="classes" className="border rounded-lg px-4">
             <AccordionTrigger className="hover:no-underline">
@@ -353,49 +401,56 @@ const Help = () => {
                 </div>
                 <div className="text-left">
                   <h3 className="font-semibold">Classes de Personagem</h3>
-                  <p className="text-sm text-muted-foreground">Escolha seu estilo de jogo</p>
+                  <p className="text-sm text-muted-foreground">Escolha seu estilo de jogo com habilidades únicas</p>
                 </div>
               </div>
             </AccordionTrigger>
             <AccordionContent className="pt-4 space-y-4">
               <p>
-                Personalize seu avatar escolhendo uma classe que represente você!
+                Cada classe tem uma habilidade especial que afeta a jogabilidade!
               </p>
 
               <div className="grid gap-3">
                 <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20">
                   <div className="flex items-center gap-2 mb-2">
                     <Sword className="h-5 w-5 text-red-500" />
-                    <h4 className="font-medium text-red-700">Dano</h4>
+                    <h4 className="font-medium text-red-700">Dano ⚔️</h4>
+                    <Badge variant="outline" className="ml-auto bg-red-500/20 text-red-700 border-red-500/30">+2% XP</Badge>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    O guerreiro focado em causar impacto. Para quem ataca as tarefas de frente!
+                    O guerreiro focado em causar impacto. Ganha <strong>2% de XP bônus</strong> em todas as tarefas e hábitos completados!
                   </p>
                 </div>
 
                 <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
                   <div className="flex items-center gap-2 mb-2">
                     <Shield className="h-5 w-5 text-blue-500" />
-                    <h4 className="font-medium text-blue-700">Tank</h4>
+                    <h4 className="font-medium text-blue-700">Tank 🛡️</h4>
+                    <Badge variant="outline" className="ml-auto bg-blue-500/20 text-blue-700 border-blue-500/30">Escudo</Badge>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    O protetor resiliente. Para quem enfrenta desafios com persistência!
+                    O protetor resiliente. Possui um <strong>escudo</strong> que protege o streak e evita perda de HP por 1 dia caso não complete todas as tarefas.
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    <Clock className="inline h-3 w-3 mr-1" />
+                    O escudo recarrega <strong>5 dias</strong> após ser usado.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
                   <div className="flex items-center gap-2 mb-2">
                     <Heart className="h-5 w-5 text-green-500" />
-                    <h4 className="font-medium text-green-700">Healer</h4>
+                    <h4 className="font-medium text-green-700">Healer 💚</h4>
+                    <Badge variant="outline" className="ml-auto bg-green-500/20 text-green-700 border-green-500/30">Cura</Badge>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    O curandeiro equilibrado. Para quem busca bem-estar e harmonia!
+                    O curandeiro equilibrado. Pode <strong>recuperar 5 HP</strong> uma vez por dia usando sua habilidade especial.
                   </p>
                 </div>
               </div>
 
               <p className="text-sm text-muted-foreground">
-                Acesse a página <strong>Personagem</strong> para personalizar seu avatar com cores e classe!
+                Acesse a página <strong>Avatar</strong> para escolher sua classe!
               </p>
             </AccordionContent>
           </AccordionItem>
@@ -434,6 +489,7 @@ const Help = () => {
             </ul>
           </CardContent>
         </Card>
+      </div>
       </div>
     </div>
   );

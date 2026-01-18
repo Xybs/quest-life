@@ -264,7 +264,9 @@ export type Database = {
           class: string
           created_at: string
           current_streak: number
+          hp: number
           id: string
+          last_heal_at: string | null
           last_task_completed_at: string | null
           level: number
           longest_streak: number
@@ -272,6 +274,8 @@ export type Database = {
           selected_body_id: string | null
           selected_head_id: string | null
           shards: number
+          shield_active: boolean
+          shield_used_at: string | null
           xp: number
         }
         Insert: {
@@ -279,7 +283,9 @@ export type Database = {
           class?: string
           created_at?: string
           current_streak?: number
+          hp?: number
           id: string
+          last_heal_at?: string | null
           last_task_completed_at?: string | null
           level?: number
           longest_streak?: number
@@ -287,6 +293,8 @@ export type Database = {
           selected_body_id?: string | null
           selected_head_id?: string | null
           shards?: number
+          shield_active?: boolean
+          shield_used_at?: string | null
           xp?: number
         }
         Update: {
@@ -294,7 +302,9 @@ export type Database = {
           class?: string
           created_at?: string
           current_streak?: number
+          hp?: number
           id?: string
+          last_heal_at?: string | null
           last_task_completed_at?: string | null
           level?: number
           longest_streak?: number
@@ -302,6 +312,8 @@ export type Database = {
           selected_body_id?: string | null
           selected_head_id?: string | null
           shards?: number
+          shield_active?: boolean
+          shield_used_at?: string | null
           xp?: number
         }
         Relationships: [
@@ -487,6 +499,7 @@ export type Database = {
       get_weekly_summary: { Args: never; Returns: Json }
       increment_habit: { Args: { p_habit_id: string }; Returns: Json }
       reset_daily_tasks: { Args: never; Returns: undefined }
+      use_healer_ability: { Args: never; Returns: Json }
     }
     Enums: {
       goal_category: "Pessoal" | "Profissional"

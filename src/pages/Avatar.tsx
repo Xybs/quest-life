@@ -10,17 +10,36 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
 import Navigation from '@/components/Navigation';
 import { LayeredAvatar } from '@/components/LayeredAvatar';
-import { Save, ArrowLeft, User, Lock } from 'lucide-react';
+import { Save, ArrowLeft, User, Lock, Shield, Sword, Heart } from 'lucide-react';
+import { CharacterClass, CHARACTER_CLASSES } from '@/types/database';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+
+const CLASS_ICONS: Record<CharacterClass, React.ReactNode> = {
+  'Dano': <Sword className="w-5 h-5" />,
+  'Tank': <Shield className="w-5 h-5" />,
+  'Healer': <Heart className="w-5 h-5" />,
+};
+
+const CLASS_COLORS: Record<CharacterClass, string> = {
+  'Dano': 'border-red-500 bg-red-500/10 text-red-700',
+  'Tank': 'border-blue-500 bg-blue-500/10 text-blue-700',
+  'Healer': 'border-green-500 bg-green-500/10 text-green-700',
+};
 
 export default function Avatar() {
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, profile, refreshProfile } = useAuth();
   const { avatar, isLoading, saveAvatar, switchGender } = useAvatarFF();
 
   // Bust cache for sprites when files are replaced (same filename)
   const [spriteCacheKey] = useState(() => Date.now());
+  const [selectedClass, setSelectedClass] = useState<CharacterClass>('Dano');
+  const [isSavingClass, setIsSavingClass] = useState(false);
 
   // Local state for editing
   const [formData, setFormData] = useState({
@@ -39,6 +58,13 @@ export default function Avatar() {
     accessory_id: null as string | null,
     weapon_id: null as string | null,
   });
+  
+  // Initialize class from profile
+  useEffect(() => {
+    if (profile?.class) {
+      setSelectedClass(profile.class as CharacterClass);
+    }
+  }, [profile]);
 
   // Redirect if not authenticated
   useEffect(() => {
@@ -80,8 +106,49 @@ export default function Avatar() {
     }));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    // Save avatar
     saveAvatar.mutate(formData);
+    
+    // Save class if changed
+    if (profile && selectedClass !== profile.class) {
+      setIsSavingClass(true);
+      try {
+        const { error } = await supabase
+          .from('profiles')
+          .update({ class: selectedClass })
+          .eq('id', user?.id);
+        
+        if (error) throw error;
+        await refreshProfile();
+        toast.success('Classe atualizada!');
+      } catch (error) {
+        toast.error('Erro ao salvar classe');
+      } finally {
+        setIsSavingClass(false);
+      }
+    }
+  };
+  
+  const handleHeal = async () => {
+    if (!profile || profile.class !== 'Healer') return;
+    
+    try {
+      const { data, error } = await supabase.rpc('use_healer_ability');
+      
+      if (error) throw error;
+      
+      const result = data as { success: boolean; error?: string; new_hp?: number } | null;
+      
+      if (result?.success) {
+        await refreshProfile();
+        toast.success(`+5 HP restaurados! (${result.new_hp}/50)`);
+      } else {
+        toast.error(result?.error || 'Erro ao usar habilidade');
+      }
+    } catch (error) {
+      toast.error('Erro ao usar cura');
+    }
   };
 
   if (authLoading || isLoading) {
@@ -102,7 +169,7 @@ export default function Avatar() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 py-8 max-w-4xl">
+      <main className="container mx-auto px-4 py-8 pt-28 md:pt-24 max-w-4xl">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
           <Button variant="ghost" size="icon" onClick={() => navigate('/')}>
@@ -140,6 +207,46 @@ export default function Avatar() {
                 cacheKey={spriteCacheKey}
               />
             </CardContent>
+            
+            {/* HP Bar */}
+            {profile && (
+              <div className="px-6 pb-6">
+                <div className="flex items-center justify-between text-sm mb-2">
+                  <span className="flex items-center gap-1 text-red-500 font-medium">
+                    <Heart className="w-4 h-4" /> Vida
+                  </span>
+                  <span className="text-muted-foreground">{profile.hp ?? 50}/50</span>
+                </div>
+                <Progress 
+                  value={((profile.hp ?? 50) / 50) * 100} 
+                  className="h-3 bg-red-500/20 [&>div]:bg-red-500"
+                />
+                
+                {/* Healer ability button */}
+                {profile.class === 'Healer' && (profile.hp ?? 50) < 50 && (
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="w-full mt-3 border-green-500 text-green-600 hover:bg-green-500/10"
+                    onClick={handleHeal}
+                    disabled={profile.last_heal_at === new Date().toISOString().split('T')[0]}
+                  >
+                    <Heart className="w-4 h-4 mr-2" />
+                    Curar +5 HP
+                  </Button>
+                )}
+                
+                {/* Tank shield status */}
+                {profile.class === 'Tank' && (
+                  <div className="mt-3 flex items-center gap-2 text-sm">
+                    <Shield className={`w-4 h-4 ${profile.shield_active ? 'text-blue-500' : 'text-muted-foreground'}`} />
+                    <span className={profile.shield_active ? 'text-blue-500' : 'text-muted-foreground'}>
+                      Escudo: {profile.shield_active ? 'Ativo ✓' : 'Recarregando...'}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
           </Card>
 
           {/* Controls */}
@@ -227,6 +334,42 @@ export default function Avatar() {
               </CardContent>
             </Card>
 
+            {/* Class Selection */}
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Sword className="w-4 h-4" />
+                  Classe
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {(Object.keys(CHARACTER_CLASSES) as CharacterClass[]).map((cls) => {
+                    const classInfo = CHARACTER_CLASSES[cls];
+                    const isSelected = selectedClass === cls;
+                    return (
+                      <button
+                        key={cls}
+                        onClick={() => setSelectedClass(cls)}
+                        className={`p-4 rounded-lg border-2 transition-all text-left ${
+                          isSelected
+                            ? CLASS_COLORS[cls]
+                            : 'border-muted bg-muted/30 hover:border-muted-foreground'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 mb-2">
+                          {CLASS_ICONS[cls]}
+                          <span className="font-medium">{classInfo.name}</span>
+                          <span>{classInfo.emoji}</span>
+                        </div>
+                        <p className="text-xs opacity-80">{classInfo.bonus}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Coming Soon sections */}
             <Card className="opacity-60">
               <CardHeader className="pb-3">
@@ -269,11 +412,11 @@ export default function Avatar() {
           <Button
             size="lg"
             onClick={handleSave}
-            disabled={saveAvatar.isPending}
+            disabled={saveAvatar.isPending || isSavingClass}
             className="shadow-lg"
           >
             <Save className="w-5 h-5 mr-2" />
-            {saveAvatar.isPending ? 'Salvando...' : 'Salvar alterações'}
+            {saveAvatar.isPending || isSavingClass ? 'Salvando...' : 'Salvar alterações'}
           </Button>
         </div>
       </main>

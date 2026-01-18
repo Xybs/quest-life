@@ -20,6 +20,10 @@ export interface Profile {
   last_task_completed_at: string | null;
   class: CharacterClass;
   created_at: string;
+  hp: number;
+  shield_active: boolean;
+  shield_used_at: string | null;
+  last_heal_at: string | null;
 }
 
 export interface Goal {
@@ -135,8 +139,8 @@ export const getXpProgress = (xp: number, level: number): number => {
 };
 
 // Character class info
-export const CHARACTER_CLASSES: Record<CharacterClass, { name: string; emoji: string; description: string }> = {
-  'Healer': { name: 'Curador', emoji: '💚', description: 'Especialista em recuperação e suporte' },
-  'Tank': { name: 'Tanque', emoji: '🛡️', description: 'Resistente e protetor' },
-  'Dano': { name: 'Dano', emoji: '⚔️', description: 'Focado em atacar e destruir' },
+export const CHARACTER_CLASSES: Record<CharacterClass, { name: string; emoji: string; description: string; bonus: string }> = {
+  'Healer': { name: 'Curador', emoji: '💚', description: 'Especialista em recuperação e suporte', bonus: 'Recupera 5 HP 1x por dia' },
+  'Tank': { name: 'Tanque', emoji: '🛡️', description: 'Resistente e protetor', bonus: 'Escudo de 1 dia protege o streak (recarrega em 5 dias)' },
+  'Dano': { name: 'Dano', emoji: '⚔️', description: 'Focado em atacar e destruir', bonus: '+2% XP em todas as atividades' },
 };
