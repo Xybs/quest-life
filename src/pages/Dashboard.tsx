@@ -215,6 +215,8 @@ const Dashboard: React.FC = () => {
     return habits.filter(habit => !habit.todayLog?.completed).slice(0, 4);
   }, [habits]);
 
+  const isDanoClass = profile?.class === 'Dano';
+
   const handleCompleteTask = async (taskId: string) => {
     const result = await completeTask(taskId);
     
@@ -234,9 +236,10 @@ const Dashboard: React.FC = () => {
         description: `Você alcançou o nível ${result.newLevel}!`,
       });
     } else {
+      const bonusText = isDanoClass ? ' (inclui bônus +2% Dano)' : '';
       toast({
         title: '✨ Tarefa concluída!',
-        description: `+${result.xpGained} XP ganhos!`,
+        description: `+${result.xpGained} XP ganhos!${bonusText}`,
       });
     }
   };
@@ -447,6 +450,7 @@ const Dashboard: React.FC = () => {
                       setEditingTask(t);
                       setShowTaskForm(true);
                     }}
+                    isDanoClass={isDanoClass}
                   />
                 ))}
               </div>
@@ -501,6 +505,7 @@ const Dashboard: React.FC = () => {
                       setShowHabitForm(true);
                     }}
                     onDelete={deleteHabit}
+                    isDanoClass={isDanoClass}
                   />
                 ))}
               </div>

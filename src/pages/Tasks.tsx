@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTasks } from '@/hooks/useTasks';
 import { useGoals } from '@/hooks/useGoals';
+import { useAuth } from '@/contexts/AuthContext';
 import { Task, TaskDifficulty, TaskStatus, TaskType } from '@/types/database';
 import Navigation from '@/components/Navigation';
 import TaskCard from '@/components/TaskCard';
@@ -35,6 +36,7 @@ const Tasks: React.FC = () => {
   
   const { tasks, loading, createTask, updateTask, deleteTask, completeTask } = useTasks();
   const { goals } = useGoals();
+  const { profile } = useAuth();
   const { toast } = useToast();
   
   const [showForm, setShowForm] = useState(false);
@@ -70,6 +72,8 @@ const Tasks: React.FC = () => {
     setSearchParams({});
   };
 
+  const isDanoClass = profile?.class === 'Dano';
+
   const handleCompleteTask = async (taskId: string) => {
     const result = await completeTask(taskId);
     setShowConfetti(true);
@@ -80,9 +84,10 @@ const Tasks: React.FC = () => {
         description: `Você alcançou o nível ${result.newLevel}!`,
       });
     } else {
+      const bonusText = isDanoClass ? ' (inclui bônus +2% Dano)' : '';
       toast({
         title: '✨ Tarefa concluída!',
-        description: `+${result.xpGained} XP ganhos!`,
+        description: `+${result.xpGained} XP ganhos!${bonusText}`,
       });
     }
   };
@@ -272,6 +277,7 @@ const Tasks: React.FC = () => {
                   }}
                   onDelete={(id) => setDeletingTaskId(id)}
                   showGoal={!goalFilter}
+                  isDanoClass={isDanoClass}
                 />
               ))}
             </div>

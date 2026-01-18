@@ -7,14 +7,18 @@ import Confetti from '@/components/Confetti';
 import { Button } from '@/components/ui/button';
 import { Plus, Repeat } from 'lucide-react';
 import { useHabits } from '@/hooks/useHabits';
+import { useAuth } from '@/contexts/AuthContext';
 import type { HabitWithLog, HabitFrequency } from '@/types/database';
 
 export default function Habits() {
   const { habits, loading, createHabit, updateHabit, deleteHabit, incrementHabit } = useHabits();
+  const { profile } = useAuth();
   const [formOpen, setFormOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<HabitWithLog | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const [leveledUp, setLeveledUp] = useState(false);
+  
+  const isDanoClass = profile?.class === 'Dano';
 
   const handleIncrement = async (id: string) => {
     const result = await incrementHabit(id);
@@ -99,6 +103,7 @@ export default function Habits() {
                 onIncrement={handleIncrement}
                 onEdit={handleEdit}
                 onDelete={deleteHabit}
+                isDanoClass={isDanoClass}
               />
             ))}
           </div>
