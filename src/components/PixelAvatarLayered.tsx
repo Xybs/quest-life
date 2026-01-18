@@ -94,10 +94,10 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
   className,
 }) => {
   const sizeConfig = {
-    sm: { scale: 0.6, containerW: 64, containerH: 96 },
-    md: { scale: 0.9, containerW: 96, containerH: 128 },
-    lg: { scale: 1.2, containerW: 128, containerH: 176 },
-    xl: { scale: 1.8, containerW: 192, containerH: 256 },
+    sm: { scale: 0.5, containerW: 80, containerH: 120 },
+    md: { scale: 0.7, containerW: 112, containerH: 168 },
+    lg: { scale: 1.0, containerW: 160, containerH: 240 },
+    xl: { scale: 1.4, containerW: 224, containerH: 336 },
   };
 
   const config = sizeConfig[size];
@@ -111,12 +111,21 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
   const outfitOptions = OUTFIT_OPTIONS[gender];
   const selectedOutfit = outfitOptions.find(o => o.id === topId) || outfitOptions[0];
 
-  // Head size for scaling
-  const headSize = 70 * scale;
+  // Base dimensions (reference size at scale 1.0)
+  const baseOutfitHeight = 180;
+  const baseHeadSize = 80;
   
-  // Fixed dimensions for outfit container
-  const outfitHeight = 145 * scale;
-  const outfitWidth = 80 * scale;
+  // Head positioning offset from top of outfit (negative = above outfit top)
+  // Adjust these values per outfit to fine-tune head placement
+  const headOffsetY = gender === 'Masculino' ? -20 : -15;
+  
+  // Scaled dimensions
+  const outfitHeight = baseOutfitHeight * scale;
+  const headSize = baseHeadSize * scale;
+  const headOffset = headOffsetY * scale;
+
+  // Total height including head overlap
+  const totalHeight = outfitHeight + Math.abs(headOffset);
 
   return (
     <div
@@ -134,12 +143,12 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
       <div 
         className="relative"
         style={{
-          width: outfitWidth,
-          height: outfitHeight + headSize * 0.5,
+          width: config.containerW,
+          height: totalHeight,
           marginBottom: 8,
         }}
       >
-        {/* Outfit/Body layer - using individual images */}
+        {/* Outfit/Body layer */}
         <img
           src={selectedOutfit.src}
           alt="Outfit"
@@ -157,14 +166,14 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
           }}
         />
 
-        {/* Head layer - using individual images */}
+        {/* Head layer - positioned to overlap with outfit neck area */}
         <img
           src={selectedHair.src}
           alt="Head"
           draggable={false}
           style={{
             position: 'absolute',
-            top: 0,
+            bottom: outfitHeight + headOffset,
             left: '50%',
             width: headSize,
             height: headSize,
@@ -173,6 +182,7 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
             userSelect: 'none',
             pointerEvents: 'none',
             objectFit: 'contain',
+            zIndex: 10,
           }}
         />
       </div>
