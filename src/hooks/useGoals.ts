@@ -20,7 +20,8 @@ export const useGoals = () => {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.error('Error fetching goals:', error);
+      // Sanitize error logging - only log error code and generic message
+      console.error('Error fetching goals:', error.code || 'UNKNOWN_ERROR');
       toast({
         title: 'Erro',
         description: 'Não foi possível carregar as metas.',

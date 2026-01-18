@@ -266,6 +266,7 @@ export type Database = {
           current_streak: number
           hp: number
           id: string
+          initialized: boolean
           last_heal_at: string | null
           last_task_completed_at: string | null
           level: number
@@ -285,6 +286,7 @@ export type Database = {
           current_streak?: number
           hp?: number
           id: string
+          initialized?: boolean
           last_heal_at?: string | null
           last_task_completed_at?: string | null
           level?: number
@@ -304,6 +306,7 @@ export type Database = {
           current_streak?: number
           hp?: number
           id?: string
+          initialized?: boolean
           last_heal_at?: string | null
           last_task_completed_at?: string | null
           level?: number

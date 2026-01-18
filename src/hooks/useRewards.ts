@@ -43,8 +43,9 @@ export function useRewards() {
       }));
 
       setRewards(rewardsWithClaims);
-    } catch (error) {
-      console.error('Error fetching rewards:', error);
+    } catch (error: unknown) {
+      const errorCode = (error as { code?: string })?.code || 'UNKNOWN_ERROR';
+      console.error('Error fetching rewards:', errorCode);
       toast.error('Erro ao carregar recompensas');
     } finally {
       setLoading(false);
@@ -74,8 +75,9 @@ export function useRewards() {
 
       toast.success('Recompensa criada!');
       fetchRewards();
-    } catch (error) {
-      console.error('Error creating reward:', error);
+    } catch (error: unknown) {
+      const errorCode = (error as { code?: string })?.code || 'UNKNOWN_ERROR';
+      console.error('Error creating reward:', errorCode);
       toast.error('Erro ao criar recompensa');
     }
   };
@@ -91,8 +93,9 @@ export function useRewards() {
 
       toast.success('Recompensa atualizada!');
       fetchRewards();
-    } catch (error) {
-      console.error('Error updating reward:', error);
+    } catch (error: unknown) {
+      const errorCode = (error as { code?: string })?.code || 'UNKNOWN_ERROR';
+      console.error('Error updating reward:', errorCode);
       toast.error('Erro ao atualizar recompensa');
     }
   };
@@ -108,8 +111,9 @@ export function useRewards() {
 
       toast.success('Recompensa excluída!');
       setRewards((prev) => prev.filter((r) => r.id !== id));
-    } catch (error) {
-      console.error('Error deleting reward:', error);
+    } catch (error: unknown) {
+      const errorCode = (error as { code?: string })?.code || 'UNKNOWN_ERROR';
+      console.error('Error deleting reward:', errorCode);
       toast.error('Erro ao excluir recompensa');
     }
   };
@@ -142,8 +146,9 @@ export function useRewards() {
       });
 
       return true;
-    } catch (error) {
-      console.error('Error claiming reward:', error);
+    } catch (error: unknown) {
+      const errorCode = (error as { code?: string })?.code || 'UNKNOWN_ERROR';
+      console.error('Error claiming reward:', errorCode);
       toast.error('Erro ao resgatar recompensa');
       return false;
     }

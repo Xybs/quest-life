@@ -40,8 +40,10 @@ export function useHabits() {
       }));
 
       setHabits(habitsWithLogs);
-    } catch (error) {
-      console.error('Error fetching habits:', error);
+    } catch (error: unknown) {
+      // Sanitize error logging - only log error code
+      const errorCode = (error as { code?: string })?.code || 'UNKNOWN_ERROR';
+      console.error('Error fetching habits:', errorCode);
       toast.error('Erro ao carregar hábitos');
     } finally {
       setLoading(false);
@@ -75,8 +77,9 @@ export function useHabits() {
 
       toast.success('Hábito criado!');
       fetchHabits();
-    } catch (error) {
-      console.error('Error creating habit:', error);
+    } catch (error: unknown) {
+      const errorCode = (error as { code?: string })?.code || 'UNKNOWN_ERROR';
+      console.error('Error creating habit:', errorCode);
       toast.error('Erro ao criar hábito');
     }
   };
@@ -92,8 +95,9 @@ export function useHabits() {
 
       toast.success('Hábito atualizado!');
       fetchHabits();
-    } catch (error) {
-      console.error('Error updating habit:', error);
+    } catch (error: unknown) {
+      const errorCode = (error as { code?: string })?.code || 'UNKNOWN_ERROR';
+      console.error('Error updating habit:', errorCode);
       toast.error('Erro ao atualizar hábito');
     }
   };
@@ -109,8 +113,9 @@ export function useHabits() {
 
       toast.success('Hábito excluído!');
       setHabits((prev) => prev.filter((h) => h.id !== id));
-    } catch (error) {
-      console.error('Error deleting habit:', error);
+    } catch (error: unknown) {
+      const errorCode = (error as { code?: string })?.code || 'UNKNOWN_ERROR';
+      console.error('Error deleting habit:', errorCode);
       toast.error('Erro ao excluir hábito');
     }
   };
@@ -166,8 +171,9 @@ export function useHabits() {
         shards_gained: result.shards_gained,
         leveled_up: result.leveled_up,
       };
-    } catch (error) {
-      console.error('Error incrementing habit:', error);
+    } catch (error: unknown) {
+      const errorCode = (error as { code?: string })?.code || 'UNKNOWN_ERROR';
+      console.error('Error incrementing habit:', errorCode);
       toast.error('Erro ao registrar progresso');
       return null;
     }
