@@ -47,6 +47,7 @@
 
     /* XP and leveling specific colors */
     --xp-bar: 45 93% 58%;
+    --xp-bar-glow: 35 100% 65%;
     --xp-bar-bg: 220 16% 18%;
     --level-badge: 280 60% 55%;
     --level-badge-glow: 280 80% 65%;

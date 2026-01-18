@@ -60,6 +60,7 @@ export default {
         // Game-specific colors
         xp: {
           DEFAULT: "hsl(var(--xp-bar))",
+          glow: "hsl(var(--xp-bar-glow))",
           bg: "hsl(var(--xp-bar-bg))",
         },
         level: {
