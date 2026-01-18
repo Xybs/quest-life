@@ -106,6 +106,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           name: name,
           current_streak: 0,
           longest_streak: 0,
+          hp: 50,
+          shield_active: true, // Start with shield available
         });
 
       if (profileError) {
