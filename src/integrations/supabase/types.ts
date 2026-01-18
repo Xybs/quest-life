@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       avatar: {
         Row: {
+          accessory_id: string | null
           background_color: string
           base_id: string
           body_color: string
@@ -23,6 +24,7 @@ export type Database = {
           bottom_id: string
           created_at: string
           gender: string
+          hair_color: string
           hair_id: string
           palette_boots: string
           palette_bottom: string
@@ -38,6 +40,7 @@ export type Database = {
           weapon_id: string | null
         }
         Insert: {
+          accessory_id?: string | null
           background_color?: string
           base_id?: string
           body_color?: string
@@ -45,6 +48,7 @@ export type Database = {
           bottom_id?: string
           created_at?: string
           gender?: string
+          hair_color?: string
           hair_id?: string
           palette_boots?: string
           palette_bottom?: string
@@ -60,6 +64,7 @@ export type Database = {
           weapon_id?: string | null
         }
         Update: {
+          accessory_id?: string | null
           background_color?: string
           base_id?: string
           body_color?: string
@@ -67,6 +72,7 @@ export type Database = {
           bottom_id?: string
           created_at?: string
           gender?: string
+          hair_color?: string
           hair_id?: string
           palette_boots?: string
           palette_bottom?: string
