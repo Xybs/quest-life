@@ -5,7 +5,8 @@ import {
   useAvatarFF, 
   Gender, 
   BASE_OPTIONS,
-  BACKGROUND_COLORS 
+  BACKGROUND_COLORS,
+  BaseOption
 } from '@/hooks/useAvatarFF';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -282,30 +283,48 @@ export default function Avatar() {
               </CardHeader>
               <CardContent>
                 <div className="flex gap-4 flex-wrap">
-                  {BASE_OPTIONS[formData.gender].map((char) => (
-                    <button
-                      key={char.id}
-                      onClick={() => setFormData((prev) => ({ ...prev, base_id: char.id }))}
-                      className={`flex flex-col items-center p-2 rounded-lg border-4 transition-all ${
-                        formData.base_id === char.id
-                          ? 'border-primary bg-primary/10'
-                          : 'border-transparent hover:border-muted-foreground bg-muted/50'
-                      }`}
-                    >
-                      <div 
-                        className="w-20 h-20 rounded overflow-hidden"
-                        style={{ backgroundColor: formData.background_color }}
+                  {BASE_OPTIONS[formData.gender].map((char: BaseOption) => {
+                    const isLocked = char.requiredLevel && (profile?.level ?? 1) < char.requiredLevel;
+                    const isSelected = formData.base_id === char.id;
+                    
+                    return (
+                      <button
+                        key={char.id}
+                        onClick={() => !isLocked && setFormData((prev) => ({ ...prev, base_id: char.id }))}
+                        disabled={isLocked}
+                        className={`flex flex-col items-center p-2 rounded-lg border-4 transition-all relative ${
+                          isSelected
+                            ? 'border-primary bg-primary/10'
+                            : isLocked
+                              ? 'border-transparent bg-muted/30 opacity-60 cursor-not-allowed'
+                              : 'border-transparent hover:border-muted-foreground bg-muted/50'
+                        }`}
                       >
-                        <img
-                          src={`/avatars/base/${char.id}.png?v=${spriteCacheKey}`}
-                          alt={char.name}
-                          className="w-full h-full object-contain"
-                          style={{ imageRendering: 'pixelated' }}
-                        />
-                      </div>
-                      <span className="text-xs mt-1 font-medium">{char.name}</span>
-                    </button>
-                  ))}
+                        <div 
+                          className="w-20 h-20 rounded overflow-hidden relative"
+                          style={{ backgroundColor: formData.background_color }}
+                        >
+                          <img
+                            src={`/avatars/base/${char.id}.png?v=${spriteCacheKey}`}
+                            alt={char.name}
+                            className={`w-full h-full object-contain ${isLocked ? 'grayscale' : ''}`}
+                            style={{ imageRendering: 'pixelated' }}
+                          />
+                          {isLocked && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                              <Lock className="w-6 h-6 text-white" />
+                            </div>
+                          )}
+                        </div>
+                        <span className="text-xs mt-1 font-medium">{char.name}</span>
+                        {char.requiredLevel && (
+                          <Badge variant={isLocked ? 'secondary' : 'default'} className="text-[10px] mt-1 px-1 py-0">
+                            Nv. {char.requiredLevel}
+                          </Badge>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>
