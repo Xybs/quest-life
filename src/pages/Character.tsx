@@ -307,24 +307,24 @@ const Character: React.FC = () => {
                   <h3 className="text-lg font-semibold">Roupa</h3>
                 </div>
                 <p className="text-sm text-muted-foreground mb-3">
-                  4 conjuntos completos
+                  {OUTFIT_OPTIONS[localAvatar.gender as 'Masculino' | 'Feminino']?.length || 0} conjuntos disponíveis
                 </p>
                 <div className="grid grid-cols-2 gap-3">
-                  {Object.entries(OUTFIT_OPTIONS).map(([id, outfit]) => (
+                  {OUTFIT_OPTIONS[localAvatar.gender as 'Masculino' | 'Feminino']?.map((outfit) => (
                     <button
-                      key={id}
-                      onClick={() => setLocalAvatar(prev => ({ ...prev, top_id: id }))}
+                      key={outfit.id}
+                      onClick={() => setLocalAvatar(prev => ({ ...prev, top_id: outfit.id }))}
                       className={`p-4 rounded-lg border-2 text-sm transition-all ${
-                        localAvatar.top_id === id
+                        localAvatar.top_id === outfit.id
                           ? 'border-primary bg-primary/10 font-semibold'
                           : 'border-border hover:border-primary/50'
                       }`}
                     >
                       <span className="text-lg mb-1 block">
-                        {id === 'outfit_01' && '⚔️'}
-                        {id === 'outfit_02' && '👑'}
-                        {id === 'outfit_03' && '🏹'}
-                        {id === 'outfit_04' && '✨'}
+                        {outfit.id.includes('01') && '⚔️'}
+                        {outfit.id.includes('02') && '🗡️'}
+                        {outfit.id.includes('03') && '✨'}
+                        {outfit.id.includes('04') && '👑'}
                       </span>
                       {outfit.name}
                     </button>

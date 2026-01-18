@@ -25,12 +25,19 @@ export const BODY_OPTIONS = {
   Feminino: { id: 'base_f_01', src: '/avatars/bodies/female_base.png' },
 };
 
-// Complete outfit sprites (body + clothes, no head)
-export const OUTFIT_OPTIONS: Record<string, { name: string; x: number; y: number; w: number; h: number }> = {
-  outfit_01: { name: 'Guerreiro Azul', x: 305, y: 260, w: 70, h: 145 },
-  outfit_02: { name: 'Mago Real', x: 420, y: 260, w: 70, h: 145 },
-  outfit_03: { name: 'Ranger Couro', x: 530, y: 260, w: 70, h: 145 },
-  outfit_04: { name: 'Mago Branco', x: 640, y: 260, w: 80, h: 145 },
+// Complete outfit sprites - using individual images per gender
+export const OUTFIT_OPTIONS = {
+  Masculino: [
+    { id: 'outfit_m_01', name: 'Guerreiro Azul', src: null, spritesheet: { x: 305, y: 260, w: 70, h: 145 } },
+    { id: 'outfit_m_02', name: 'Mago Real', src: null, spritesheet: { x: 420, y: 260, w: 70, h: 145 } },
+    { id: 'outfit_m_03', name: 'Ranger Couro', src: null, spritesheet: { x: 530, y: 260, w: 70, h: 145 } },
+    { id: 'outfit_m_04', name: 'Mago Branco', src: null, spritesheet: { x: 640, y: 260, w: 80, h: 145 } },
+  ],
+  Feminino: [
+    { id: 'outfit_f_01', name: 'Aventureira', src: '/avatars/outfits/female_outfit_01.png' },
+    { id: 'outfit_f_02', name: 'Ladina', src: '/avatars/outfits/female_outfit_02.png' },
+    { id: 'outfit_f_03', name: 'Maga', src: '/avatars/outfits/female_outfit_03.png' },
+  ],
 };
 
 export const BACKGROUND_COLORS = [
@@ -101,13 +108,22 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
   const hairOptions = HAIR_OPTIONS[gender];
   const selectedHair = hairOptions.find(h => h.id === hairId) || hairOptions[0];
 
-  // Get the outfit sprite
-  const selectedOutfit = OUTFIT_OPTIONS[topId] || OUTFIT_OPTIONS.outfit_01;
+  // Get the outfit sprite based on gender
+  const outfitOptions = OUTFIT_OPTIONS[gender];
+  const selectedOutfit = outfitOptions.find(o => o.id === topId) || outfitOptions[0];
 
   // Head size for scaling
   const headSize = 70 * scale;
-  const outfitHeight = selectedOutfit.h * scale;
-  const outfitWidth = selectedOutfit.w * scale;
+  
+  // Default dimensions for outfit
+  const defaultOutfitH = 145;
+  const defaultOutfitW = 70;
+  const outfitH = 'spritesheet' in selectedOutfit && selectedOutfit.spritesheet ? selectedOutfit.spritesheet.h : defaultOutfitH;
+  const outfitW = 'spritesheet' in selectedOutfit && selectedOutfit.spritesheet ? selectedOutfit.spritesheet.w : defaultOutfitW;
+  const outfitHeight = outfitH * scale;
+  const outfitWidth = outfitW * scale;
+  
+  const useSprite = 'spritesheet' in selectedOutfit && selectedOutfit.spritesheet;
 
   return (
     <div
@@ -130,33 +146,52 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
           marginBottom: 8,
         }}
       >
-        {/* Outfit/Body layer - using spritesheet */}
-        <div
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            left: '50%',
-            width: selectedOutfit.w,
-            height: selectedOutfit.h,
-            overflow: 'hidden',
-            transform: `translateX(-50%) scale(${scale})`,
-            transformOrigin: 'bottom center',
-          }}
-        >
+        {/* Outfit/Body layer */}
+        {useSprite && selectedOutfit.spritesheet ? (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: '50%',
+              width: selectedOutfit.spritesheet.w,
+              height: selectedOutfit.spritesheet.h,
+              overflow: 'hidden',
+              transform: `translateX(-50%) scale(${scale})`,
+              transformOrigin: 'bottom center',
+            }}
+          >
+            <img
+              src="/avatars/spritesheet.png"
+              alt="Outfit"
+              draggable={false}
+              style={{
+                position: 'absolute',
+                left: -selectedOutfit.spritesheet.x,
+                top: -selectedOutfit.spritesheet.y,
+                imageRendering: 'pixelated',
+                userSelect: 'none',
+                pointerEvents: 'none',
+              }}
+            />
+          </div>
+        ) : selectedOutfit.src ? (
           <img
-            src="/avatars/spritesheet.png"
+            src={selectedOutfit.src}
             alt="Outfit"
             draggable={false}
             style={{
               position: 'absolute',
-              left: -selectedOutfit.x,
-              top: -selectedOutfit.y,
+              bottom: 0,
+              left: '50%',
+              height: outfitHeight,
+              transform: 'translateX(-50%)',
               imageRendering: 'pixelated',
               userSelect: 'none',
               pointerEvents: 'none',
+              objectFit: 'contain',
             }}
           />
-        </div>
+        ) : null}
 
         {/* Head layer - using individual images */}
         <img
