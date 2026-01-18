@@ -19,6 +19,9 @@ export default function Avatar() {
   const { user, loading: authLoading } = useAuth();
   const { avatar, isLoading, saveAvatar, switchGender } = useAvatarFF();
 
+  // Bust cache for sprites when files are replaced (same filename)
+  const [spriteCacheKey] = useState(() => Date.now());
+
   // Local state for editing
   const [formData, setFormData] = useState({
     gender: 'Masculino' as Gender,
@@ -134,6 +137,7 @@ export default function Avatar() {
                 weaponId={formData.weapon_id}
                 backgroundColor={formData.background_color}
                 size="xl"
+                cacheKey={spriteCacheKey}
               />
             </CardContent>
           </Card>
@@ -186,7 +190,7 @@ export default function Avatar() {
                         style={{ backgroundColor: formData.background_color }}
                       >
                         <img
-                          src={`/avatars/base/${char.id}.png`}
+                          src={`/avatars/base/${char.id}.png?v=${spriteCacheKey}`}
                           alt={char.name}
                           className="w-full h-full object-contain"
                           style={{ imageRendering: 'pixelated' }}

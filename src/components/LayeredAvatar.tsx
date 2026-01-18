@@ -16,6 +16,11 @@ interface LayeredAvatarProps {
   weaponId?: string | null;
   backgroundColor: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
+  /**
+   * Used to bust browser cache when sprite files are replaced but keep same filename.
+   * Example: Date.now()
+   */
+  cacheKey?: string | number;
 }
 
 const SIZE_MAP = {
@@ -39,11 +44,11 @@ export function LayeredAvatar({
   skinTone,
   backgroundColor,
   size = 'lg',
+  cacheKey,
 }: LayeredAvatarProps) {
   const pixelSize = SIZE_MAP[size];
 
-  // Use the complete character sprite from base folder
-  const basePath = `/avatars/base/${baseId}.png`;
+  const basePath = `/avatars/base/${baseId}.png${cacheKey ? `?v=${cacheKey}` : ''}`;
   const skinFilter = SKIN_FILTER_MAP[skinTone] || '';
 
   return (
@@ -82,14 +87,16 @@ export function MiniAvatar({
   gender,
   backgroundColor,
   size = 'sm',
+  cacheKey,
 }: {
   gender: 'Masculino' | 'Feminino';
   backgroundColor: string;
   size?: 'sm' | 'md';
+  cacheKey?: string | number;
 }) {
   const pixelSize = SIZE_MAP[size];
   const genderPrefix = gender === 'Masculino' ? 'm' : 'f';
-  const basePath = `/avatars/base/base_${genderPrefix}_01.png`;
+  const basePath = `/avatars/base/base_${genderPrefix}_01.png${cacheKey ? `?v=${cacheKey}` : ''}`;
 
   return (
     <div
