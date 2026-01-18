@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { 
   useAvatarFF, 
   Gender, 
+  BASE_OPTIONS,
   SKIN_PALETTES,
   BACKGROUND_COLORS 
 } from '@/hooks/useAvatarFF';
@@ -156,6 +157,44 @@ export default function Avatar() {
                     >
                       {g}
                     </Button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Character Selection */}
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <User className="w-4 h-4" />
+                  Personagem
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex gap-4 flex-wrap">
+                  {BASE_OPTIONS[formData.gender].map((char) => (
+                    <button
+                      key={char.id}
+                      onClick={() => setFormData((prev) => ({ ...prev, base_id: char.id }))}
+                      className={`flex flex-col items-center p-2 rounded-lg border-4 transition-all ${
+                        formData.base_id === char.id
+                          ? 'border-primary bg-primary/10'
+                          : 'border-transparent hover:border-muted-foreground bg-muted/50'
+                      }`}
+                    >
+                      <div 
+                        className="w-20 h-20 rounded overflow-hidden"
+                        style={{ backgroundColor: formData.background_color }}
+                      >
+                        <img
+                          src={`/avatars/base/${char.id}.png`}
+                          alt={char.name}
+                          className="w-full h-full object-contain"
+                          style={{ imageRendering: 'pixelated' }}
+                        />
+                      </div>
+                      <span className="text-xs mt-1 font-medium">{char.name}</span>
+                    </button>
                   ))}
                 </div>
               </CardContent>

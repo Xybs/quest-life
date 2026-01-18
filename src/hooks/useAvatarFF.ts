@@ -24,6 +24,18 @@ export interface AvatarData {
   shorts: boolean;
 }
 
+// Base character options by gender
+export const BASE_OPTIONS = {
+  Masculino: [
+    { id: 'base_m_01', name: 'Guerreiro' },
+    { id: 'base_m_02', name: 'Assassino' },
+    { id: 'base_m_03', name: 'Mago' },
+  ],
+  Feminino: [
+    { id: 'base_f_01', name: 'Guerreira' },
+  ],
+};
+
 // Hair options by gender
 export const HAIR_OPTIONS = {
   Masculino: [
@@ -202,6 +214,7 @@ export function useAvatarFF() {
     isLoading,
     saveAvatar,
     switchGender,
+    BASE_OPTIONS,
     HAIR_OPTIONS,
     HAIR_PALETTES,
     SKIN_PALETTES,
