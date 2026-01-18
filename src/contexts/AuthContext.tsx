@@ -113,6 +113,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { error: profileError };
       }
 
+      // Create default avatar for user
+      const { error: avatarError } = await supabase
+        .from('avatar')
+        .insert({
+          user_id: data.user.id,
+          gender: 'Masculino',
+          base_id: 'base_m_01',
+          hair_id: 'hair_m_01',
+          top_id: 'top_01',
+          bottom_id: 'pants_01',
+          boots_id: 'boots_01',
+          palette_skin: 'skin_01',
+          palette_top: 'top_pal_01',
+          palette_bottom: 'bottom_pal_01',
+          palette_boots: 'boots_pal_01',
+          background_color: '#0ea5e9',
+        });
+
+      if (avatarError) {
+        console.error('Error creating avatar:', avatarError);
+      }
 
       // Create sample tasks
       await supabase.from('tasks').insert([
