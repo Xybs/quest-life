@@ -112,20 +112,34 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
   const selectedOutfit = outfitOptions.find(o => o.id === topId) || outfitOptions[0];
 
   // Base dimensions (reference size at scale 1.0)
+  // NOTE: These are just rendering helpers; each PNG has its own internal padding.
   const baseOutfitHeight = 180;
   const baseHeadSize = 80;
-  
-  // Head positioning offset from top of outfit (negative = above outfit top)
-  // Adjust these values per outfit to fine-tune head placement
-  const headOffsetY = gender === 'Masculino' ? -20 : -15;
-  
+
+  // Neck anchor (distance from bottom of the rendered outfit where the head should sit)
+  // Different outfits have different internal padding; tune per outfit id.
+  const defaultNeckFromBottom = gender === 'Masculino' ? 145 : 150;
+  const NECK_FROM_BOTTOM_BY_OUTFIT: Record<string, number> = {
+    // Masculino
+    outfit_m_01: 145,
+    outfit_m_02: 148,
+    outfit_m_03: 150,
+
+    // Feminino
+    outfit_f_01: 150,
+    outfit_f_02: 152,
+    outfit_f_03: 154,
+  };
+
+  const neckFromBottom =
+    NECK_FROM_BOTTOM_BY_OUTFIT[selectedOutfit.id] ?? defaultNeckFromBottom;
+
   // Scaled dimensions
   const outfitHeight = baseOutfitHeight * scale;
   const headSize = baseHeadSize * scale;
-  const headOffset = headOffsetY * scale;
 
-  // Total height including head overlap
-  const totalHeight = outfitHeight + Math.abs(headOffset);
+  // Total height including head (ensure container is tall enough)
+  const totalHeight = Math.max(outfitHeight, neckFromBottom * scale + headSize);
 
   return (
     <div
@@ -166,14 +180,14 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
           }}
         />
 
-        {/* Head layer - positioned to overlap with outfit neck area */}
+        {/* Head layer - positioned so the bottom of the head sits on the outfit "neck" anchor */}
         <img
           src={selectedHair.src}
-          alt="Head"
+          alt="Cabeça"
           draggable={false}
           style={{
             position: 'absolute',
-            bottom: outfitHeight + headOffset,
+            bottom: neckFromBottom * scale,
             left: '50%',
             width: headSize,
             height: headSize,
