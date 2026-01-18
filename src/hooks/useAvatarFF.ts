@@ -39,6 +39,9 @@ export const BASE_OPTIONS: Record<Gender, BaseOption[]> = {
     { id: 'base_m_01_lv5', name: 'Guerreiro+', requiredLevel: 5 },
     { id: 'base_m_02_lv5', name: 'Assassino+', requiredLevel: 5 },
     { id: 'base_m_03_lv5', name: 'Mago+', requiredLevel: 5 },
+    { id: 'base_m_01_lv10', name: 'Guerreiro++', requiredLevel: 10 },
+    { id: 'base_m_02_lv10', name: 'Assassino++', requiredLevel: 10 },
+    { id: 'base_m_03_lv10', name: 'Mago++', requiredLevel: 10 },
   ],
   Feminino: [
     { id: 'base_f_01', name: 'Guerreira' },
@@ -47,6 +50,9 @@ export const BASE_OPTIONS: Record<Gender, BaseOption[]> = {
     { id: 'base_f_01_lv5', name: 'Guerreira+', requiredLevel: 5 },
     { id: 'base_f_02_lv5', name: 'Assassina+', requiredLevel: 5 },
     { id: 'base_f_03_lv5', name: 'Maga+', requiredLevel: 5 },
+    { id: 'base_f_01_lv10', name: 'Guerreira++', requiredLevel: 10 },
+    { id: 'base_f_02_lv10', name: 'Assassina++', requiredLevel: 10 },
+    { id: 'base_f_03_lv10', name: 'Maga++', requiredLevel: 10 },
   ],
 };
 
