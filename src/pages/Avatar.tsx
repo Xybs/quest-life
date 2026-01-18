@@ -1,36 +1,52 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { useAvatarFF, Gender, HAIR_OPTIONS, SKIN_PALETTES, TOP_OPTIONS, TOP_PALETTES, BOTTOM_PALETTES, BOOTS_OPTIONS, BOOTS_PALETTES, BACKGROUND_COLORS } from '@/hooks/useAvatarFF';
+import { useAvatarFF, Gender, BACKGROUND_COLORS } from '@/hooks/useAvatarFF';
 import { PixelAvatarFF } from '@/components/PixelAvatarFF';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import Navigation from '@/components/Navigation';
-import { Save, ArrowLeft, Lock } from 'lucide-react';
+import { Save, ArrowLeft, User } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+
+type CharacterClass = 'Tank' | 'Healer' | 'DPS';
+
+// Character image options - these are the full character sprites
+const CHARACTER_OPTIONS = {
+  Masculino: [
+    { id: 'char_m_01', name: 'Guerreiro', baseId: 'base_m_01' },
+    { id: 'char_m_02', name: 'Mago', baseId: 'base_m_01' },
+    { id: 'char_m_03', name: 'Arqueiro', baseId: 'base_m_01' },
+  ],
+  Feminino: [
+    { id: 'char_f_01', name: 'Guerreira', baseId: 'base_f_01' },
+    { id: 'char_f_02', name: 'Maga', baseId: 'base_f_01' },
+    { id: 'char_f_03', name: 'Arqueira', baseId: 'base_f_01' },
+  ],
+};
+
+const CLASS_OPTIONS: { id: CharacterClass; name: string; description: string }[] = [
+  { id: 'Tank', name: 'Tank', description: 'Alta defesa e resistência' },
+  { id: 'Healer', name: 'Healer', description: 'Suporte e cura' },
+  { id: 'DPS', name: 'DPS', description: 'Alto dano' },
+];
 
 export default function Avatar() {
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
   const { avatar, isLoading, saveAvatar, switchGender } = useAvatarFF();
 
   // Local state for editing
   const [formData, setFormData] = useState({
     gender: 'Masculino' as Gender,
     base_id: 'base_m_01',
-    hair_id: 'hair_m_01',
-    top_id: 'top_01',
-    bottom_id: 'pants_01',
-    boots_id: 'boots_01',
-    palette_skin: 'skin_01',
-    palette_top: 'top_pal_01',
-    palette_bottom: 'bottom_pal_01',
-    palette_boots: 'boots_pal_01',
+    character_id: 'char_m_01',
     background_color: '#0ea5e9',
-    shorts: false,
   });
+  
+  const [selectedClass, setSelectedClass] = useState<CharacterClass>('DPS');
 
   // Redirect if not authenticated
   useEffect(() => {
@@ -39,36 +55,64 @@ export default function Avatar() {
     }
   }, [user, authLoading, navigate]);
 
-  // Initialize form from avatar data
+  // Initialize form from avatar data and profile
   useEffect(() => {
     if (avatar && 'user_id' in avatar) {
       setFormData({
         gender: avatar.gender as Gender,
         base_id: avatar.base_id,
-        hair_id: avatar.hair_id,
-        top_id: avatar.top_id,
-        bottom_id: avatar.bottom_id,
-        boots_id: avatar.boots_id,
-        palette_skin: avatar.palette_skin,
-        palette_top: avatar.palette_top,
-        palette_bottom: avatar.palette_bottom,
-        palette_boots: avatar.palette_boots,
+        character_id: avatar.gender === 'Masculino' ? 'char_m_01' : 'char_f_01',
         background_color: avatar.background_color,
-        shorts: avatar.shorts,
       });
     }
-  }, [avatar]);
+    if (profile?.class) {
+      // Map the database class value to our CharacterClass type
+      const classMap: Record<string, CharacterClass> = {
+        'Dano': 'DPS',
+        'Tank': 'Tank',
+        'Healer': 'Healer',
+        'DPS': 'DPS',
+      };
+      setSelectedClass(classMap[profile.class] || 'DPS');
+    }
+  }, [avatar, profile]);
 
   const handleGenderChange = (newGender: Gender) => {
     const genderUpdates = switchGender(newGender);
+    const characterOptions = CHARACTER_OPTIONS[newGender];
     setFormData((prev) => ({
       ...prev,
-      ...genderUpdates,
+      gender: newGender,
+      base_id: genderUpdates.base_id,
+      character_id: characterOptions[0].id,
     }));
   };
 
-  const handleSave = () => {
-    saveAvatar.mutate(formData);
+  const handleSave = async () => {
+    // Save avatar
+    saveAvatar.mutate({
+      gender: formData.gender,
+      base_id: formData.base_id,
+      background_color: formData.background_color,
+    });
+
+    // Save class to profile
+    if (user?.id) {
+      const classMap: Record<CharacterClass, string> = {
+        'DPS': 'Dano',
+        'Tank': 'Tank',
+        'Healer': 'Healer',
+      };
+      
+      const { error } = await supabase
+        .from('profiles')
+        .update({ class: classMap[selectedClass] })
+        .eq('id', user.id);
+
+      if (error) {
+        toast.error('Erro ao salvar classe');
+      }
+    }
   };
 
   if (authLoading || isLoading) {
@@ -86,7 +130,7 @@ export default function Avatar() {
     );
   }
 
-  const hairOptions = HAIR_OPTIONS[formData.gender];
+  const characterOptions = CHARACTER_OPTIONS[formData.gender];
 
   return (
     <div className="min-h-screen bg-background">
@@ -109,16 +153,16 @@ export default function Avatar() {
             <PixelAvatarFF
               gender={formData.gender}
               baseId={formData.base_id}
-              hairId={formData.hair_id}
-              topId={formData.top_id}
-              bottomId={formData.bottom_id}
-              bootsId={formData.boots_id}
-              paletteSkin={formData.palette_skin}
-              paletteTop={formData.palette_top}
-              paletteBottom={formData.palette_bottom}
-              paletteBoots={formData.palette_boots}
+              hairId={formData.gender === 'Masculino' ? 'hair_m_01' : 'hair_f_01'}
+              topId="top_01"
+              bottomId="pants_01"
+              bootsId="boots_01"
+              paletteSkin="skin_01"
+              paletteTop="top_pal_01"
+              paletteBottom="bottom_pal_01"
+              paletteBoots="boots_pal_01"
               backgroundColor={formData.background_color}
-              shorts={formData.shorts}
+              shorts={false}
               size="xl"
             />
           </CardContent>
@@ -147,158 +191,53 @@ export default function Avatar() {
             </CardContent>
           </Card>
 
-          {/* Hair */}
+          {/* Character Image */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Cabelo</CardTitle>
+              <CardTitle className="text-base flex items-center gap-2">
+                <User className="w-4 h-4" />
+                Personagem
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2">
-                {hairOptions.map((hair) => (
+                {characterOptions.map((char) => (
                   <Button
-                    key={hair.id}
-                    variant={formData.hair_id === hair.id ? 'default' : 'outline'}
-                    onClick={() => setFormData((prev) => ({ ...prev, hair_id: hair.id }))}
+                    key={char.id}
+                    variant={formData.character_id === char.id ? 'default' : 'outline'}
+                    onClick={() => setFormData((prev) => ({ 
+                      ...prev, 
+                      character_id: char.id,
+                      base_id: char.baseId 
+                    }))}
                     size="sm"
                   >
-                    {hair.name}
+                    {char.name}
                   </Button>
                 ))}
               </div>
             </CardContent>
           </Card>
 
-          {/* Skin */}
+          {/* Class/Type */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Pele</CardTitle>
+              <CardTitle className="text-base">Tipo</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex flex-wrap gap-3">
-                {SKIN_PALETTES.map((skin) => (
-                  <button
-                    key={skin.id}
-                    onClick={() => setFormData((prev) => ({ ...prev, palette_skin: skin.id }))}
-                    className={`w-10 h-10 rounded-full border-2 transition-all ${
-                      formData.palette_skin === skin.id
-                        ? 'border-primary ring-2 ring-primary/50 scale-110'
-                        : 'border-muted hover:border-primary/50'
-                    }`}
-                    style={{ backgroundColor: skin.color }}
-                    title={skin.name}
-                  />
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Top */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Camiseta</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
               <div className="flex flex-wrap gap-2">
-                {TOP_OPTIONS.map((top) => (
+                {CLASS_OPTIONS.map((cls) => (
                   <Button
-                    key={top.id}
-                    variant={formData.top_id === top.id ? 'default' : 'outline'}
-                    onClick={() => setFormData((prev) => ({ ...prev, top_id: top.id }))}
-                    size="sm"
+                    key={cls.id}
+                    variant={selectedClass === cls.id ? 'default' : 'outline'}
+                    onClick={() => setSelectedClass(cls.id)}
+                    className="flex-1"
                   >
-                    {top.name}
+                    <div className="flex flex-col items-center">
+                      <span>{cls.name}</span>
+                      <span className="text-xs opacity-70">{cls.description}</span>
+                    </div>
                   </Button>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-3">
-                {TOP_PALETTES.map((palette) => (
-                  <button
-                    key={palette.id}
-                    onClick={() => setFormData((prev) => ({ ...prev, palette_top: palette.id }))}
-                    className={`w-8 h-8 rounded-full border-2 transition-all ${
-                      formData.palette_top === palette.id
-                        ? 'border-primary ring-2 ring-primary/50 scale-110'
-                        : 'border-muted hover:border-primary/50'
-                    }`}
-                    style={{ backgroundColor: palette.color }}
-                    title={palette.name}
-                  />
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Bottom */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Calça / Bermuda</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center gap-4">
-                <Label htmlFor="shorts-toggle" className="text-sm">
-                  Bermuda
-                </Label>
-                <Switch
-                  id="shorts-toggle"
-                  checked={formData.shorts}
-                  onCheckedChange={(checked) =>
-                    setFormData((prev) => ({ ...prev, shorts: checked }))
-                  }
-                />
-              </div>
-              <div className="flex flex-wrap gap-3">
-                {BOTTOM_PALETTES.map((palette) => (
-                  <button
-                    key={palette.id}
-                    onClick={() =>
-                      setFormData((prev) => ({ ...prev, palette_bottom: palette.id }))
-                    }
-                    className={`w-8 h-8 rounded-full border-2 transition-all ${
-                      formData.palette_bottom === palette.id
-                        ? 'border-primary ring-2 ring-primary/50 scale-110'
-                        : 'border-muted hover:border-primary/50'
-                    }`}
-                    style={{ backgroundColor: palette.color }}
-                    title={palette.name}
-                  />
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Boots */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Calçados</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex flex-wrap gap-2">
-                {BOOTS_OPTIONS.map((boots) => (
-                  <Button
-                    key={boots.id}
-                    variant={formData.boots_id === boots.id ? 'default' : 'outline'}
-                    onClick={() => setFormData((prev) => ({ ...prev, boots_id: boots.id }))}
-                    size="sm"
-                  >
-                    {boots.name}
-                  </Button>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-3">
-                {BOOTS_PALETTES.map((palette) => (
-                  <button
-                    key={palette.id}
-                    onClick={() =>
-                      setFormData((prev) => ({ ...prev, palette_boots: palette.id }))
-                    }
-                    className={`w-8 h-8 rounded-full border-2 transition-all ${
-                      formData.palette_boots === palette.id
-                        ? 'border-primary ring-2 ring-primary/50 scale-110'
-                        : 'border-muted hover:border-primary/50'
-                    }`}
-                    style={{ backgroundColor: palette.color }}
-                    title={palette.name}
-                  />
                 ))}
               </div>
             </CardContent>
@@ -327,19 +266,6 @@ export default function Avatar() {
                   />
                 ))}
               </div>
-            </CardContent>
-          </Card>
-
-          {/* Weapon (Coming Soon) */}
-          <Card className="opacity-60">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Lock className="w-4 h-4" />
-                Arma
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">Em breve</p>
             </CardContent>
           </Card>
         </div>
