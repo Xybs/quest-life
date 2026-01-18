@@ -5,7 +5,6 @@ import {
   useAvatarFF, 
   Gender, 
   BASE_OPTIONS,
-  SKIN_PALETTES,
   BACKGROUND_COLORS 
 } from '@/hooks/useAvatarFF';
 import { Button } from '@/components/ui/button';
@@ -13,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import Navigation from '@/components/Navigation';
 import { LayeredAvatar } from '@/components/LayeredAvatar';
-import { Save, ArrowLeft, User, Palette, Lock } from 'lucide-react';
+import { Save, ArrowLeft, User, Lock } from 'lucide-react';
 
 export default function Avatar() {
   const navigate = useNavigate();
@@ -195,33 +194,6 @@ export default function Avatar() {
                       </div>
                       <span className="text-xs mt-1 font-medium">{char.name}</span>
                     </button>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Skin Tone */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Palette className="w-4 h-4" />
-                  Tom de Pele
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex gap-3 flex-wrap">
-                  {SKIN_PALETTES.map((skin) => (
-                    <button
-                      key={skin.id}
-                      onClick={() => setFormData((prev) => ({ ...prev, palette_skin: skin.id }))}
-                      className={`w-12 h-12 rounded-full border-4 transition-all ${
-                        formData.palette_skin === skin.id
-                          ? 'border-primary scale-110'
-                          : 'border-transparent hover:border-muted-foreground'
-                      }`}
-                      style={{ backgroundColor: skin.color }}
-                      title={skin.name}
-                    />
                   ))}
                 </div>
               </CardContent>
