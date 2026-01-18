@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAvatarFF, Gender, BACKGROUND_COLORS } from '@/hooks/useAvatarFF';
-import { PixelAvatarFF } from '@/components/PixelAvatarFF';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -13,17 +12,15 @@ import { toast } from 'sonner';
 
 type CharacterClass = 'Tank' | 'Healer' | 'DPS';
 
-// Character image options - these are the full character sprites
+// Character image options - these are the full character sprites (2 per gender)
 const CHARACTER_OPTIONS = {
   Masculino: [
-    { id: 'char_m_01', name: 'Guerreiro', baseId: 'base_m_01' },
-    { id: 'char_m_02', name: 'Mago', baseId: 'base_m_01' },
-    { id: 'char_m_03', name: 'Arqueiro', baseId: 'base_m_01' },
+    { id: 'char_m_01', name: 'Guerreiro' },
+    { id: 'char_m_02', name: 'Mago Negro' },
   ],
   Feminino: [
-    { id: 'char_f_01', name: 'Guerreira', baseId: 'base_f_01' },
-    { id: 'char_f_02', name: 'Maga', baseId: 'base_f_01' },
-    { id: 'char_f_03', name: 'Arqueira', baseId: 'base_f_01' },
+    { id: 'char_f_01', name: 'Guerreira' },
+    { id: 'char_f_02', name: 'Maga Vermelha' },
   ],
 };
 
@@ -150,21 +147,21 @@ export default function Avatar() {
             <CardTitle className="text-center text-lg">Pré-visualização</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col items-center py-6">
-            <PixelAvatarFF
-              gender={formData.gender}
-              baseId={formData.base_id}
-              hairId={formData.gender === 'Masculino' ? 'hair_m_01' : 'hair_f_01'}
-              topId="top_01"
-              bottomId="pants_01"
-              bootsId="boots_01"
-              paletteSkin="skin_01"
-              paletteTop="top_pal_01"
-              paletteBottom="bottom_pal_01"
-              paletteBoots="boots_pal_01"
-              backgroundColor={formData.background_color}
-              shorts={false}
-              size="xl"
-            />
+            <div 
+              className="relative rounded-lg overflow-hidden"
+              style={{ 
+                width: 192, 
+                height: 192, 
+                backgroundColor: formData.background_color 
+              }}
+            >
+              <img
+                src={`/avatars/${formData.character_id}.png`}
+                alt="Avatar"
+                className="absolute inset-0 w-full h-full object-contain"
+                style={{ imageRendering: 'pixelated' }}
+              />
+            </div>
           </CardContent>
         </Card>
 
@@ -202,18 +199,25 @@ export default function Avatar() {
             <CardContent>
               <div className="flex flex-wrap gap-2">
                 {characterOptions.map((char) => (
-                  <Button
+                  <button
                     key={char.id}
-                    variant={formData.character_id === char.id ? 'default' : 'outline'}
                     onClick={() => setFormData((prev) => ({ 
                       ...prev, 
                       character_id: char.id,
-                      base_id: char.baseId 
                     }))}
-                    size="sm"
+                    className={`relative w-20 h-20 rounded-lg border-2 bg-muted/30 overflow-hidden transition-all ${
+                      formData.character_id === char.id
+                        ? 'border-primary ring-2 ring-primary/50 scale-105'
+                        : 'border-muted hover:border-primary/50'
+                    }`}
                   >
-                    {char.name}
-                  </Button>
+                    <img
+                      src={`/avatars/${char.id}.png`}
+                      alt={char.name}
+                      className="w-full h-full object-contain"
+                      style={{ imageRendering: 'pixelated' }}
+                    />
+                  </button>
                 ))}
               </div>
             </CardContent>
