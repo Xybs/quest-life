@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Plus, Pencil, Trash2, Repeat, Zap } from 'lucide-react';
+import { Plus, Pencil, Trash2, Repeat, Zap, Sword } from 'lucide-react';
 import { ShardIcon } from './ShardsBadge';
 import type { HabitWithLog } from '@/types/database';
 import {
@@ -22,9 +22,10 @@ interface HabitCardProps {
   onIncrement: (id: string) => Promise<void>;
   onEdit: (habit: HabitWithLog) => void;
   onDelete: (id: string) => void;
+  isDanoClass?: boolean;
 }
 
-export function HabitCard({ habit, onIncrement, onEdit, onDelete }: HabitCardProps) {
+export function HabitCard({ habit, onIncrement, onEdit, onDelete, isDanoClass = false }: HabitCardProps) {
   const [incrementing, setIncrementing] = useState(false);
   
   const currentCount = habit.todayLog?.current_count || 0;
@@ -65,6 +66,12 @@ export function HabitCard({ habit, onIncrement, onEdit, onDelete }: HabitCardPro
               <div className="flex items-center gap-1 text-xs text-xp">
                 <Zap className="h-3 w-3" />
                 <span>{habit.xp_reward} XP</span>
+                {isDanoClass && (
+                  <span className="inline-flex items-center gap-0.5 text-red-500" title="Bônus de classe Dano: +2% XP">
+                    <Sword className="h-3 w-3" />
+                    <span className="text-[10px]">+2%</span>
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-1 text-xs text-shard">
                 <ShardIcon className="h-3 w-3" />

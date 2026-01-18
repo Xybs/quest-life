@@ -12,6 +12,7 @@ interface TaskCardProps {
   onEdit?: (task: Task) => void;
   onDelete?: (taskId: string) => void;
   showGoal?: boolean;
+  isDanoClass?: boolean;
 }
 
 const TaskCard: React.FC<TaskCardProps> = ({ 
@@ -19,7 +20,8 @@ const TaskCard: React.FC<TaskCardProps> = ({
   onComplete, 
   onEdit, 
   onDelete,
-  showGoal = true 
+  showGoal = true,
+  isDanoClass = false
 }) => {
   const [completing, setCompleting] = useState(false);
   const isCompleted = task.status === 'Concluída';
@@ -58,6 +60,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
               difficulty={task.difficulty} 
               showXp={!isCompleted}
               xpReward={task.xp_reward}
+              isDanoClass={isDanoClass}
             />
             
             {showGoal && task.goal && (

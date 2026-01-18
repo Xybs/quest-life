@@ -115,9 +115,23 @@ export default function Avatar() {
     if (profile && selectedClass !== profile.class) {
       setIsSavingClass(true);
       try {
+        // If changing TO Tank class, activate shield if not recently used
+        const updateData: { class: string; shield_active?: boolean } = { class: selectedClass };
+        
+        if (selectedClass === 'Tank') {
+          // Activate shield for new Tank if not recently used (within 5 days)
+          const fiveDaysAgo = new Date();
+          fiveDaysAgo.setDate(fiveDaysAgo.getDate() - 5);
+          const shieldUsedRecently = profile.shield_used_at && new Date(profile.shield_used_at) > fiveDaysAgo;
+          
+          if (!shieldUsedRecently) {
+            updateData.shield_active = true;
+          }
+        }
+        
         const { error } = await supabase
           .from('profiles')
-          .update({ class: selectedClass })
+          .update(updateData)
           .eq('id', user?.id);
         
         if (error) throw error;
@@ -224,28 +238,48 @@ export default function Avatar() {
                 />
                 
                 {/* Healer ability button */}
-                {profile.class === 'Healer' && (profile.hp ?? 50) < 50 && (
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="w-full mt-3 border-green-500 text-green-600 hover:bg-green-500/10"
-                    onClick={handleHeal}
-                    disabled={profile.last_heal_at === new Date().toISOString().split('T')[0]}
-                  >
-                    <Heart className="w-4 h-4 mr-2" />
-                    Curar +5 HP
-                  </Button>
-                )}
+                {profile.class === 'Healer' && (profile.hp ?? 50) < 50 && (() => {
+                  // Compare dates properly considering timezone
+                  const today = new Date();
+                  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+                  const alreadyHealedToday = profile.last_heal_at === todayStr;
+                  
+                  return (
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="w-full mt-3 border-green-500 text-green-600 hover:bg-green-500/10"
+                      onClick={handleHeal}
+                      disabled={alreadyHealedToday}
+                    >
+                      <Heart className="w-4 h-4 mr-2" />
+                      {alreadyHealedToday ? 'Já curou hoje' : 'Curar +5 HP'}
+                    </Button>
+                  );
+                })()}
                 
                 {/* Tank shield status */}
-                {profile.class === 'Tank' && (
-                  <div className="mt-3 flex items-center gap-2 text-sm">
-                    <Shield className={`w-4 h-4 ${profile.shield_active ? 'text-blue-500' : 'text-muted-foreground'}`} />
-                    <span className={profile.shield_active ? 'text-blue-500' : 'text-muted-foreground'}>
-                      Escudo: {profile.shield_active ? 'Ativo ✓' : 'Recarregando...'}
-                    </span>
-                  </div>
-                )}
+                {profile.class === 'Tank' && (() => {
+                  const shieldActive = profile.shield_active;
+                  let rechargeInfo = '';
+                  
+                  if (!shieldActive && profile.shield_used_at) {
+                    const usedAt = new Date(profile.shield_used_at);
+                    const rechargeAt = new Date(usedAt);
+                    rechargeAt.setDate(rechargeAt.getDate() + 5);
+                    const daysLeft = Math.max(0, Math.ceil((rechargeAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
+                    rechargeInfo = daysLeft > 0 ? ` (${daysLeft} dias)` : '';
+                  }
+                  
+                  return (
+                    <div className="mt-3 flex items-center gap-2 text-sm">
+                      <Shield className={`w-4 h-4 ${shieldActive ? 'text-blue-500' : 'text-muted-foreground'}`} />
+                      <span className={shieldActive ? 'text-blue-500' : 'text-muted-foreground'}>
+                        Escudo: {shieldActive ? 'Ativo ✓' : `Recarregando${rechargeInfo}`}
+                      </span>
+                    </div>
+                  );
+                })()}
               </div>
             )}
           </Card>
