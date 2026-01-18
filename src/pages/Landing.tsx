@@ -83,14 +83,17 @@ const Landing: React.FC = () => {
       </header>
 
       {/* Hero Section */}
-      <section className="container mx-auto px-4 py-20 text-center">
+      <section className="container mx-auto px-4 py-20 text-center overflow-visible">
         <Badge variant="secondary" className="mb-4 bg-xp/20 text-xp border-xp/30">
           <Zap className="h-3 w-3 mr-1" />
           Gamifique sua vida
         </Badge>
-        <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6 leading-tight">
+        <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6 leading-tight break-words">
           Transforme suas tarefas em
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-xp to-xp-glow"> aventuras épicas</span>
+          <br className="hidden sm:block" />
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-xp to-xp-glow inline-block">
+            aventuras épicas
+          </span>
         </h1>
         <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
           QuestLife é o app de produtividade gamificado que transforma suas metas, tarefas e hábitos 
