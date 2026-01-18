@@ -24,17 +24,29 @@ export interface AvatarData {
   shorts: boolean;
 }
 
-// Base character options by gender
-export const BASE_OPTIONS = {
+// Base character options by gender with level requirements
+export interface BaseOption {
+  id: string;
+  name: string;
+  requiredLevel?: number;
+}
+
+export const BASE_OPTIONS: Record<Gender, BaseOption[]> = {
   Masculino: [
     { id: 'base_m_01', name: 'Guerreiro' },
     { id: 'base_m_02', name: 'Assassino' },
     { id: 'base_m_03', name: 'Mago' },
+    { id: 'base_m_01_lv5', name: 'Guerreiro+', requiredLevel: 5 },
+    { id: 'base_m_02_lv5', name: 'Assassino+', requiredLevel: 5 },
+    { id: 'base_m_03_lv5', name: 'Mago+', requiredLevel: 5 },
   ],
   Feminino: [
     { id: 'base_f_01', name: 'Guerreira' },
     { id: 'base_f_02', name: 'Assassina' },
     { id: 'base_f_03', name: 'Maga' },
+    { id: 'base_f_01_lv5', name: 'Guerreira+', requiredLevel: 5 },
+    { id: 'base_f_02_lv5', name: 'Assassina+', requiredLevel: 5 },
+    { id: 'base_f_03_lv5', name: 'Maga+', requiredLevel: 5 },
   ],
 };
 
