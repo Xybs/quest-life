@@ -17,7 +17,7 @@ const Navigation: React.FC = () => {
     { to: '/tarefas', icon: ListTodo, label: 'Tarefas' },
     { to: '/habitos', icon: Repeat, label: 'Hábitos' },
     { to: '/recompensas', icon: Gift, label: 'Recompensas' },
-    { to: '/personagem', icon: User, label: 'Personagem' },
+    { to: '/avatar', icon: User, label: 'Avatar' },
     { to: '/ajuda', icon: HelpCircle, label: 'Ajuda' },
   ];
 
