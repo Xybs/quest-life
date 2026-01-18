@@ -143,16 +143,26 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
             left: '50%',
             width: selectedOutfit.w,
             height: selectedOutfit.h,
-            backgroundImage: `url(${SPRITE_SHEET})`,
-            backgroundPosition: `-${selectedOutfit.x}px -${selectedOutfit.y}px`,
-            backgroundSize: 'auto',
-            backgroundRepeat: 'no-repeat',
-            imageRendering: 'pixelated',
+            overflow: 'hidden',
             transform: `translateX(-50%) scale(${scale})`,
             transformOrigin: 'bottom center',
           }}
-        />
-        
+        >
+          <img
+            src={SPRITE_SHEET}
+            alt="Sprite sheet"
+            draggable={false}
+            style={{
+              position: 'absolute',
+              left: -selectedOutfit.x,
+              top: -selectedOutfit.y,
+              imageRendering: 'pixelated',
+              userSelect: 'none',
+              pointerEvents: 'none',
+            }}
+          />
+        </div>
+
         {/* Hair layer - positioned on top of body */}
         <div
           style={{
@@ -161,15 +171,25 @@ const PixelAvatarLayered: React.FC<PixelAvatarLayeredProps> = ({
             left: '50%',
             width: selectedHair.w,
             height: selectedHair.h,
-            backgroundImage: `url(${SPRITE_SHEET})`,
-            backgroundPosition: `-${selectedHair.x}px -${selectedHair.y}px`,
-            backgroundSize: 'auto',
-            backgroundRepeat: 'no-repeat',
-            imageRendering: 'pixelated',
+            overflow: 'hidden',
             transform: `translateX(-50%) scale(${scale})`,
             transformOrigin: 'top center',
           }}
-        />
+        >
+          <img
+            src={SPRITE_SHEET}
+            alt="Sprite sheet"
+            draggable={false}
+            style={{
+              position: 'absolute',
+              left: -selectedHair.x,
+              top: -selectedHair.y,
+              imageRendering: 'pixelated',
+              userSelect: 'none',
+              pointerEvents: 'none',
+            }}
+          />
+        </div>
       </div>
     </div>
   );
