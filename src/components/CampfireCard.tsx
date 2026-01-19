@@ -5,12 +5,14 @@ import { Flame, Sparkles, AlertCircle } from 'lucide-react';
 import { BaseStructure, STRUCTURE_INFO } from '@/hooks/useBase';
 import { useAuth } from '@/contexts/AuthContext';
 import { InfoIcon } from './mentor/InfoIcon';
+import { BaseImage } from './BaseImage';
 
 interface CampfireCardProps {
   structure: BaseStructure;
+  baseLevel?: number;
 }
 
-export const CampfireCard: React.FC<CampfireCardProps> = ({ structure }) => {
+export const CampfireCard: React.FC<CampfireCardProps> = ({ structure, baseLevel = 1 }) => {
   const { profile } = useAuth();
   const info = STRUCTURE_INFO.campfire;
   const levelInfo = info.levels[structure.level as 1 | 2 | 3 | 4 | 5];
@@ -120,6 +122,11 @@ export const CampfireCard: React.FC<CampfireCardProps> = ({ structure }) => {
                   </span>
                 </div>
               )}
+            </div>
+            
+            {/* Base Image */}
+            <div className="mt-4 flex justify-center">
+              <BaseImage level={baseLevel} showLabel={false} className="max-w-[180px]" />
             </div>
           </div>
         )}
