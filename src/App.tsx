@@ -7,6 +7,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
+import ChangePassword from "./pages/ChangePassword";
 import Goals from "./pages/Goals";
 import Tasks from "./pages/Tasks";
 import Habits from "./pages/Habits";
@@ -27,6 +28,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/trocar-senha" element={<ProtectedRoute><ChangePassword /></ProtectedRoute>} />
             <Route path="/metas" element={<ProtectedRoute><Goals /></ProtectedRoute>} />
             <Route path="/tarefas" element={<ProtectedRoute><Tasks /></ProtectedRoute>} />
             <Route path="/habitos" element={<ProtectedRoute><Habits /></ProtectedRoute>} />

@@ -26,6 +26,7 @@ export interface Profile {
   last_heal_at: string | null;
   initialized: boolean;
   class_changed_at: string | null;
+  password_temporary: boolean | null;
 }
 
 export interface Goal {
