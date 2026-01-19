@@ -64,27 +64,27 @@ export const ATTRIBUTE_INFO = {
   strength: {
     name: 'Força',
     icon: '💪',
-    description: 'Complete 3 tarefas Difíceis na mesma semana'
+    description: '+1 a cada semana com 3+ tarefas Difíceis concluídas'
   },
   resilience: {
     name: 'Resistência',
     icon: '🛡️',
-    description: 'Alcance 7 e 21 dias de streak'
+    description: '+1 aos 7 dias e +1 aos 21 dias de streak'
   },
   intellect: {
     name: 'Intelecto',
     icon: '📚',
-    description: 'Complete tarefas de leitura/estudo em 5 dias diferentes'
+    description: '+1 a cada 5 dias com tarefas/hábitos de Intelecto'
   },
   focus: {
     name: 'Foco',
     icon: '🎯',
-    description: 'Complete 80% das tarefas planejadas em uma semana'
+    description: '+1 por semana com 80%+ das tarefas concluídas (mín. 5)'
   },
   vitality: {
     name: 'Vitalidade',
     icon: '❤️',
-    description: 'Complete tarefas de saúde/exercício em 5 dias diferentes'
+    description: '+1 a cada 5 dias com tarefas/hábitos de Vitalidade'
   }
 } as const;
 
