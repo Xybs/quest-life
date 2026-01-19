@@ -78,12 +78,12 @@ Deno.serve(async (req) => {
     }
     
     // Extract customer data (flexible structure to adapt to different payment platforms)
-    const customer = payload.customer || payload.data?.customer || payload.data?.buyer || payload.buyer || payload
+    const customer = payload.client || payload.customer || payload.data?.customer || payload.data?.buyer || payload.buyer || payload
     const name = customer.name || customer.nome || customer.full_name || customer.fullName
     const email = customer.email || customer.e_mail
     const document = customer.document || customer.cpf || customer.cnpj || customer.documento || 
                      customer.doc || customer.tax_id || customer.taxId
-    const transactionId = payload.transaction_id || payload.transactionId || payload.id || payload.data?.id
+    const transactionId = payload.transaction?.id || payload.transaction_id || payload.transactionId || payload.id || payload.data?.id
 
     console.log('Extracted customer data:', { name, email, document: document ? '***' : null, transactionId })
     
