@@ -262,6 +262,7 @@ export type Database = {
         Row: {
           avatar: string | null
           class: string
+          class_changed_at: string | null
           created_at: string
           current_streak: number
           hp: number
@@ -282,6 +283,7 @@ export type Database = {
         Insert: {
           avatar?: string | null
           class?: string
+          class_changed_at?: string | null
           created_at?: string
           current_streak?: number
           hp?: number
@@ -302,6 +304,7 @@ export type Database = {
         Update: {
           avatar?: string | null
           class?: string
+          class_changed_at?: string | null
           created_at?: string
           current_streak?: number
           hp?: number
