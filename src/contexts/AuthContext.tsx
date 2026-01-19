@@ -150,12 +150,37 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
 
-    return { error };
+    if (error) {
+      return { error };
+    }
+
+    // Check if user is blocked
+    if (data.user) {
+      const { data: profileData, error: profileError } = await supabase
+        .from('profiles')
+        .select('blocked')
+        .eq('id', data.user.id)
+        .single();
+
+      if (profileError) {
+        console.error('Error checking blocked status:', profileError.code || 'UNKNOWN_ERROR');
+      }
+
+      if (profileData?.blocked) {
+        // Sign out the blocked user immediately
+        await supabase.auth.signOut();
+        return { 
+          error: new Error('Sua conta está bloqueada. Entre em contato com o suporte.') 
+        };
+      }
+    }
+
+    return { error: null };
   };
 
   const signOut = async () => {

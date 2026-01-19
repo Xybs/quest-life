@@ -261,6 +261,9 @@ export type Database = {
       profiles: {
         Row: {
           avatar: string | null
+          blocked: boolean
+          blocked_at: string | null
+          blocked_reason: string | null
           class: string
           class_changed_at: string | null
           created_at: string
@@ -283,6 +286,9 @@ export type Database = {
         }
         Insert: {
           avatar?: string | null
+          blocked?: boolean
+          blocked_at?: string | null
+          blocked_reason?: string | null
           class?: string
           class_changed_at?: string | null
           created_at?: string
@@ -305,6 +311,9 @@ export type Database = {
         }
         Update: {
           avatar?: string | null
+          blocked?: boolean
+          blocked_at?: string | null
+          blocked_reason?: string | null
           class?: string
           class_changed_at?: string | null
           created_at?: string

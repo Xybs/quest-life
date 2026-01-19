@@ -27,6 +27,9 @@ export interface Profile {
   initialized: boolean;
   class_changed_at: string | null;
   password_temporary: boolean | null;
+  blocked: boolean;
+  blocked_at: string | null;
+  blocked_reason: string | null;
 }
 
 export interface Goal {
