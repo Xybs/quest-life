@@ -21,6 +21,10 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // 1. Parse payload first (to check for token in body)
+    const payload = await req.json()
+    console.log('Received webhook payload:', JSON.stringify(payload, null, 2))
+
     // Log all headers for debugging
     const headersObj: Record<string, string> = {}
     req.headers.forEach((value, key) => {
@@ -30,23 +34,39 @@ Deno.serve(async (req) => {
     })
     console.log('Received headers:', JSON.stringify(headersObj, null, 2))
 
-    // 1. Validate webhook token - check multiple possible headers
-    const webhookToken = req.headers.get('X-Webhook-Token') || 
-                         req.headers.get('x-webhook-token') ||
-                         req.headers.get('Authorization')?.replace('Bearer ', '') ||
-                         req.headers.get('authorization')?.replace('Bearer ', '') ||
-                         req.headers.get('X-Api-Key') ||
-                         req.headers.get('x-api-key') ||
-                         req.headers.get('Api-Key') ||
-                         req.headers.get('api-key') ||
-                         req.headers.get('Token') ||
-                         req.headers.get('token')
+    // 2. Validate webhook token - check headers AND body
+    const headerToken = req.headers.get('X-Webhook-Token') || 
+                        req.headers.get('x-webhook-token') ||
+                        req.headers.get('Authorization')?.replace('Bearer ', '') ||
+                        req.headers.get('authorization')?.replace('Bearer ', '') ||
+                        req.headers.get('X-Api-Key') ||
+                        req.headers.get('x-api-key') ||
+                        req.headers.get('Api-Key') ||
+                        req.headers.get('api-key') ||
+                        req.headers.get('Token') ||
+                        req.headers.get('token')
+    
+    // Check token in body (various possible field names)
+    const bodyToken = payload.token || 
+                      payload.webhook_token || 
+                      payload.webhookToken ||
+                      payload.api_key ||
+                      payload.apiKey ||
+                      payload.secret ||
+                      payload.access_token ||
+                      payload.accessToken ||
+                      payload.auth_token ||
+                      payload.authToken
+    
+    const webhookToken = headerToken || bodyToken
     const expectedToken = Deno.env.get('WEBHOOK_SECRET')
     
     console.log('Webhook token validation:', { 
-      hasToken: !!webhookToken, 
+      hasHeaderToken: !!headerToken,
+      hasBodyToken: !!bodyToken,
       hasExpectedToken: !!expectedToken,
-      tokenPreview: webhookToken ? webhookToken.substring(0, 5) + '***' : null
+      tokenPreview: webhookToken ? String(webhookToken).substring(0, 5) + '***' : null,
+      bodyTokenField: bodyToken ? Object.keys(payload).find(k => payload[k] === bodyToken) : null
     })
     
     if (!expectedToken || webhookToken !== expectedToken) {
@@ -56,10 +76,6 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       })
     }
-
-    // 2. Parse payload
-    const payload = await req.json()
-    console.log('Received webhook payload:', JSON.stringify(payload, null, 2))
     
     // Extract customer data (flexible structure to adapt to different payment platforms)
     const customer = payload.customer || payload.data?.customer || payload.data?.buyer || payload.buyer || payload
