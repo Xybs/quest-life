@@ -13,13 +13,15 @@ interface CampfireCardProps {
 export const CampfireCard: React.FC<CampfireCardProps> = ({ structure }) => {
   const { profile } = useAuth();
   const info = STRUCTURE_INFO.campfire;
-  const levelInfo = info.levels[structure.level as 1 | 2 | 3];
+  const levelInfo = info.levels[structure.level as 1 | 2 | 3 | 4 | 5];
   
   const currentStreak = profile?.current_streak ?? 0;
   
   // Determine visual state based on level
   const getFlameColor = () => {
     switch (structure.level) {
+      case 5: return 'text-blue-400';
+      case 4: return 'text-purple-400';
       case 3: return 'text-orange-400';
       case 2: return 'text-yellow-500';
       default: return 'text-amber-600';
@@ -29,6 +31,8 @@ export const CampfireCard: React.FC<CampfireCardProps> = ({ structure }) => {
   const getGlowClass = () => {
     if (!structure.is_active) return '';
     switch (structure.level) {
+      case 5: return 'shadow-lg shadow-blue-500/30';
+      case 4: return 'shadow-lg shadow-purple-500/30';
       case 3: return 'shadow-lg shadow-orange-500/30';
       case 2: return 'shadow-md shadow-yellow-500/20';
       default: return '';
@@ -37,10 +41,10 @@ export const CampfireCard: React.FC<CampfireCardProps> = ({ structure }) => {
 
   // Calculate next level requirement
   const getNextRequirement = () => {
-    if (structure.level >= 3) return null;
-    const nextLevel = (structure.level + 1) as 2 | 3;
+    if (structure.level >= 5) return null;
+    const nextLevel = (structure.level + 1) as 2 | 3 | 4 | 5;
     const req = info.requirements[nextLevel];
-    return { level: nextLevel, streak: req.streak };
+    return { level: nextLevel, streak: req.streak, playerLevel: 'level' in req ? req.level : undefined };
   };
 
   const nextReq = getNextRequirement();
@@ -95,23 +99,33 @@ export const CampfireCard: React.FC<CampfireCardProps> = ({ structure }) => {
             <p className="text-xs text-muted-foreground mb-2">
               Próximo nível: {info.levels[nextReq.level].name}
             </p>
-            <div className="flex items-center justify-between text-xs">
-              <span>Streak necessário: {nextReq.streak} dias</span>
-              <span className={currentStreak >= nextReq.streak ? 'text-green-500' : ''}>
-                {currentStreak}/{nextReq.streak}
-              </span>
-            </div>
-            <div className="mt-1 h-1.5 bg-secondary rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all"
-                style={{ width: `${Math.min((currentStreak / nextReq.streak) * 100, 100)}%` }}
-              />
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-xs">
+                <span>Streak necessário: {nextReq.streak} dias</span>
+                <span className={currentStreak >= nextReq.streak ? 'text-green-500' : ''}>
+                  {currentStreak}/{nextReq.streak}
+                </span>
+              </div>
+              <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-gradient-to-r from-accent to-primary transition-all"
+                  style={{ width: `${Math.min((currentStreak / nextReq.streak) * 100, 100)}%` }}
+                />
+              </div>
+              {nextReq.playerLevel && (
+                <div className="flex items-center justify-between text-xs mt-2">
+                  <span>Nível do personagem: {nextReq.playerLevel}</span>
+                  <span className={(profile?.level ?? 1) >= nextReq.playerLevel ? 'text-green-500' : ''}>
+                    {profile?.level ?? 1}/{nextReq.playerLevel}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         )}
 
         {/* Max level reached */}
-        {structure.level >= 3 && (
+        {structure.level >= 5 && (
           <div className="pt-2 border-t border-border">
             <p className="text-xs text-accent flex items-center gap-1">
               <Sparkles className="w-3 h-3" />

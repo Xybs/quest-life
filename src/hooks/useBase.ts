@@ -51,13 +51,57 @@ export const STRUCTURE_INFO = {
         description: '+5% de ganho de XP e +1 Resistência por semana (streak ≥21)',
         visualState: 'strong',
         bonus: '+5% XP + Atributo'
+      },
+      4: { 
+        name: 'Fogueira Intensa',
+        description: '+10% de ganho de XP e +1 Resistência por semana',
+        visualState: 'intense',
+        bonus: '+10% XP + Atributo'
+      },
+      5: { 
+        name: 'Fogueira Eterna',
+        description: '+15% de ganho de XP, +1 Resistência por semana e +5 HP máximo',
+        visualState: 'eternal',
+        bonus: '+15% XP + Atributo + HP'
       }
     },
     requirements: {
       2: { streak: 7 },
-      3: { streak: 21 }
+      3: { streak: 21 },
+      4: { streak: 45, level: 10 },
+      5: { streak: 90, level: 20 }
     }
   }
+} as const;
+
+export const BASE_LEVEL_INFO = {
+  1: {
+    name: 'Acampamento Improvisado',
+    description: 'Um abrigo simples para começar sua jornada'
+  },
+  2: {
+    name: 'Acampamento Básico',
+    description: 'Estruturas básicas e mais conforto'
+  },
+  3: {
+    name: 'Acampamento Estabelecido',
+    description: 'Uma base organizada com suprimentos'
+  },
+  4: {
+    name: 'Posto Avançado',
+    description: 'Estrutura permanente com oficina'
+  },
+  5: {
+    name: 'Fortaleza',
+    description: 'Base completa com todas as facilidades'
+  }
+} as const;
+
+export const BASE_REQUIREMENTS = {
+  2: { streak: 7 },
+  3: { streak: 21 },
+  4: { streak: 45, level: 10 },
+  5: { streak: 90, level: 20 }
 } as const;
 
 export const ATTRIBUTE_INFO = {

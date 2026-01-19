@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { useBase } from '@/hooks/useBase';
+import { useBase, BASE_LEVEL_INFO, BASE_REQUIREMENTS } from '@/hooks/useBase';
 import Navigation from '@/components/Navigation';
 import { CampfireCard } from '@/components/CampfireCard';
 import { AttributesSection } from '@/components/AttributesSection';
+import { BaseImage } from '@/components/BaseImage';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -67,72 +68,101 @@ export default function BasePage() {
           )}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Structures Section */}
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                <Flame className="w-5 h-5 text-orange-500" />
-                Estruturas
-              </h2>
+        <div className="space-y-6">
+          {/* Base Image - Full width */}
+          <Card>
+            <CardContent className="py-6">
+              <BaseImage level={base?.level ?? 1} />
               
-              {campfire ? (
-                <CampfireCard structure={campfire} />
-              ) : (
-                <Card>
-                  <CardContent className="py-8 text-center text-muted-foreground">
-                    <Flame className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                    <p>Carregando estruturas...</p>
-                  </CardContent>
-                </Card>
+              {/* Next base level requirements */}
+              {base && base.level < 5 && (
+                <div className="mt-6 pt-4 border-t border-border">
+                  <p className="text-sm text-center text-muted-foreground mb-3">
+                    Próximo nível: <strong className="text-foreground">{BASE_LEVEL_INFO[(base.level + 1) as 2 | 3 | 4 | 5]?.name}</strong>
+                  </p>
+                  <div className="flex justify-center gap-6 text-xs text-muted-foreground">
+                    {BASE_REQUIREMENTS[(base.level + 1) as 2 | 3 | 4 | 5] && (
+                      <>
+                        <span>
+                          🔥 Streak: {profile?.current_streak ?? 0}/{BASE_REQUIREMENTS[(base.level + 1) as 2 | 3 | 4 | 5].streak} dias
+                        </span>
+                        {'level' in BASE_REQUIREMENTS[(base.level + 1) as 2 | 3 | 4 | 5] && (
+                          <span>
+                            ⭐ Nível: {profile?.level ?? 1}/{(BASE_REQUIREMENTS[(base.level + 1) as 4 | 5] as { level: number }).level}
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
               )}
+            </CardContent>
+          </Card>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Structures Section */}
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <Flame className="w-5 h-5 text-orange-500" />
+                  Estruturas
+                </h2>
+                
+                {campfire ? (
+                  <CampfireCard structure={campfire} />
+                ) : (
+                  <Card>
+                    <CardContent className="py-8 text-center text-muted-foreground">
+                      <Flame className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                      <p>Carregando estruturas...</p>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+
+              {/* Base Info */}
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">Evolução da Base</CardTitle>
+                </CardHeader>
+                <CardContent className="text-sm text-muted-foreground space-y-2">
+                  <p>
+                    Sua base evolui conforme você mantém seu streak e aumenta de nível.
+                  </p>
+                  <ul className="list-disc list-inside space-y-1 mt-3">
+                    <li><strong>Nível 2:</strong> Streak de 7 dias</li>
+                    <li><strong>Nível 3:</strong> Streak de 21 dias</li>
+                    <li><strong>Nível 4:</strong> Streak de 45 dias + Nível 10</li>
+                    <li><strong>Nível 5:</strong> Streak de 90 dias + Nível 20</li>
+                  </ul>
+                </CardContent>
+              </Card>
             </div>
 
-            {/* Base Info */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Sobre a Base</CardTitle>
-              </CardHeader>
-              <CardContent className="text-sm text-muted-foreground space-y-2">
-                <p>
-                  O <strong className="text-foreground">Acampamento</strong> é o seu ponto de partida. 
-                  Aqui você pode melhorar estruturas que fornecem bônus passivos.
-                </p>
-                <p>
-                  A <strong className="text-foreground">Fogueira do Descanso</strong> evolui 
-                  conforme você mantém sua sequência diária de tarefas.
-                </p>
-                <ul className="list-disc list-inside space-y-1 mt-3">
-                  <li>Nível 2: Requer 7 dias de streak</li>
-                  <li>Nível 3: Requer 21 dias de streak</li>
-                </ul>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Attributes Section */}
-          <div>
-            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              ⚔️ Desenvolvimento Pessoal
-            </h2>
-            <AttributesSection attributes={attributes} isLoading={isLoading} />
-            
-            {/* Attributes explanation */}
-            <Card className="mt-4">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Como funcionam os Atributos</CardTitle>
-              </CardHeader>
-              <CardContent className="text-sm text-muted-foreground space-y-2">
-                <p>
-                  Atributos representam seu desenvolvimento pessoal real. 
-                  Eles <strong className="text-foreground">não podem ser aumentados manualmente</strong> — 
-                  só crescem quando você alcança marcos específicos.
-                </p>
-                <p>
-                  Passe o mouse sobre cada atributo para ver como aumentá-lo.
-                </p>
-              </CardContent>
-            </Card>
+            {/* Attributes Section */}
+            <div>
+              <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                ⚔️ Desenvolvimento Pessoal
+              </h2>
+              <AttributesSection attributes={attributes} isLoading={isLoading} />
+              
+              {/* Attributes explanation */}
+              <Card className="mt-4">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">Como funcionam os Atributos</CardTitle>
+                </CardHeader>
+                <CardContent className="text-sm text-muted-foreground space-y-2">
+                  <p>
+                    Atributos representam seu desenvolvimento pessoal real. 
+                    Eles <strong className="text-foreground">não podem ser aumentados manualmente</strong> — 
+                    só crescem quando você alcança marcos específicos.
+                  </p>
+                  <p>
+                    Passe o mouse sobre cada atributo para ver como aumentá-lo.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
       </main>
