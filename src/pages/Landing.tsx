@@ -179,12 +179,12 @@ const Landing: React.FC = () => {
                   </li>
                 ))}
               </ul>
-              <Link to="/auth" className="block">
+              <a href="https://checkout.nexano.com.br/checkout/cmkk5hoaf09m7mu1rfoffgfxr?offer=ZRIAMTP" className="block">
                 <Button className="w-full bg-gradient-to-r from-xp to-xp-glow hover:opacity-90 text-background font-semibold h-12">
                   <Heart className="h-5 w-5 mr-2" />
                   Começar Minha Jornada
                 </Button>
-              </Link>
+              </a>
               <p className="text-center text-xs text-muted-foreground mt-4">
                 Cancele quando quiser • Sem taxas escondidas
               </p>
