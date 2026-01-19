@@ -64,7 +64,7 @@ export const ATTRIBUTE_INFO = {
   strength: {
     name: 'Força',
     icon: '💪',
-    description: '+1 a cada semana com 3+ tarefas Difíceis concluídas'
+    description: '+1 a cada 5 dias com tarefas/hábitos de Força'
   },
   resilience: {
     name: 'Resistência',
