@@ -21,14 +21,32 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // 1. Validate webhook token
+    // Log all headers for debugging
+    const headersObj: Record<string, string> = {}
+    req.headers.forEach((value, key) => {
+      headersObj[key] = key.toLowerCase().includes('token') || key.toLowerCase().includes('auth') 
+        ? value.substring(0, 10) + '***' 
+        : value
+    })
+    console.log('Received headers:', JSON.stringify(headersObj, null, 2))
+
+    // 1. Validate webhook token - check multiple possible headers
     const webhookToken = req.headers.get('X-Webhook-Token') || 
-                         req.headers.get('Authorization')?.replace('Bearer ', '')
+                         req.headers.get('x-webhook-token') ||
+                         req.headers.get('Authorization')?.replace('Bearer ', '') ||
+                         req.headers.get('authorization')?.replace('Bearer ', '') ||
+                         req.headers.get('X-Api-Key') ||
+                         req.headers.get('x-api-key') ||
+                         req.headers.get('Api-Key') ||
+                         req.headers.get('api-key') ||
+                         req.headers.get('Token') ||
+                         req.headers.get('token')
     const expectedToken = Deno.env.get('WEBHOOK_SECRET')
     
     console.log('Webhook token validation:', { 
       hasToken: !!webhookToken, 
-      hasExpectedToken: !!expectedToken 
+      hasExpectedToken: !!expectedToken,
+      tokenPreview: webhookToken ? webhookToken.substring(0, 5) + '***' : null
     })
     
     if (!expectedToken || webhookToken !== expectedToken) {
