@@ -129,6 +129,44 @@ Deno.serve(async (req) => {
     
     if (userExists) {
       console.log('User already exists:', email, 'ID:', userExists.id)
+      
+      // Check if user is blocked and unblock them (payment was successful)
+      const { data: profile, error: profileFetchError } = await supabaseAdmin
+        .from('profiles')
+        .select('blocked')
+        .eq('id', userExists.id)
+        .maybeSingle()
+      
+      if (profileFetchError) {
+        console.error('Error fetching profile:', profileFetchError)
+      } else if (profile?.blocked) {
+        console.log('User is blocked, unblocking due to successful payment:', userExists.id)
+        
+        const { error: unblockError } = await supabaseAdmin
+          .from('profiles')
+          .update({
+            blocked: false,
+            blocked_at: null,
+            blocked_reason: null
+          })
+          .eq('id', userExists.id)
+        
+        if (unblockError) {
+          console.error('Error unblocking user:', unblockError)
+        } else {
+          console.log('User unblocked successfully:', userExists.id)
+          return new Response(JSON.stringify({ 
+            success: true, 
+            message: 'User unblocked successfully',
+            user_id: userExists.id,
+            transaction_id: transactionId
+          }), {
+            status: 200,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          })
+        }
+      }
+      
       return new Response(JSON.stringify({ 
         success: true, 
         message: 'User already exists',

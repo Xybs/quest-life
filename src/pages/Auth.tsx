@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Sparkles, Loader2, Mail, Lock, AlertTriangle, CreditCard } from 'lucide-react';
 import { z } from 'zod';
 
-const NEXANO_CHECKOUT_URL = 'https://pay.nexano.io/PLhmk3ao';
+const NEXANO_CHECKOUT_URL = 'https://checkout.nexano.com.br/checkout/cmkk5hoaf09m7mu1rfoffgfxr?offer=ZRIAMTP';
 
 const emailSchema = z.string().email('Email inválido');
 const passwordSchema = z.string().min(6, 'Senha deve ter no mínimo 6 caracteres');
