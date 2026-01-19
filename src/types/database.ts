@@ -7,6 +7,16 @@ export type GoalStatus = 'Ativa' | 'Concluída';
 export type GoalCategory = 'Pessoal' | 'Profissional';
 export type HabitFrequency = 'Diário' | 'Semanal';
 export type CharacterClass = 'Healer' | 'Tank' | 'Dano';
+export type AttributeCategory = 'Força' | 'Resistência' | 'Intelecto' | 'Foco' | 'Vitalidade';
+
+// Attribute category info for UI
+export const ATTRIBUTE_CATEGORIES: Record<AttributeCategory, { name: string; emoji: string; description: string }> = {
+  'Força': { name: 'Força', emoji: '💪', description: 'Tarefas físicas e de esforço' },
+  'Resistência': { name: 'Resistência', emoji: '🛡️', description: 'Tarefas de consistência e rotina' },
+  'Intelecto': { name: 'Intelecto', emoji: '🧠', description: 'Estudo e aprendizado' },
+  'Foco': { name: 'Foco', emoji: '🎯', description: 'Produtividade e concentração' },
+  'Vitalidade': { name: 'Vitalidade', emoji: '❤️', description: 'Saúde e bem-estar' },
+};
 
 export interface Profile {
   id: string;
@@ -54,6 +64,7 @@ export interface Task {
   status: TaskStatus;
   completed_at: string | null;
   created_at: string;
+  attribute_category: AttributeCategory | null;
   // Joined data
   goal?: Goal | null;
 }
@@ -67,6 +78,7 @@ export interface Habit {
   target_count: number;
   xp_reward: number;
   created_at: string;
+  attribute_category: AttributeCategory | null;
 }
 
 export interface HabitLog {

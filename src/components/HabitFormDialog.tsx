@@ -16,7 +16,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { Habit, HabitFrequency } from '@/types/database';
+import type { Habit, HabitFrequency, AttributeCategory } from '@/types/database';
+import { ATTRIBUTE_CATEGORIES } from '@/types/database';
+
+const attributeCategoryOptions: AttributeCategory[] = ['Força', 'Resistência', 'Intelecto', 'Foco', 'Vitalidade'];
 
 interface HabitFormDialogProps {
   open: boolean;
@@ -28,6 +31,7 @@ interface HabitFormDialogProps {
     frequency: HabitFrequency;
     target_count: number;
     xp_reward: number;
+    attribute_category?: AttributeCategory | null;
   }) => Promise<void>;
 }
 
@@ -43,6 +47,7 @@ export function HabitFormDialog({
   const [targetCount, setTargetCount] = useState(1);
   const [xpReward, setXpReward] = useState(10);
   const [loading, setLoading] = useState(false);
+  const [attributeCategory, setAttributeCategory] = useState<AttributeCategory | null>(null);
 
   useEffect(() => {
     if (habit) {
@@ -51,12 +56,14 @@ export function HabitFormDialog({
       setFrequency(habit.frequency);
       setTargetCount(habit.target_count);
       setXpReward(habit.xp_reward);
+      setAttributeCategory(habit.attribute_category);
     } else {
       setTitle('');
       setDescription('');
       setFrequency('Diário');
       setTargetCount(1);
       setXpReward(10);
+      setAttributeCategory(null);
     }
   }, [habit, open]);
 
@@ -72,6 +79,7 @@ export function HabitFormDialog({
         frequency,
         target_count: targetCount,
         xp_reward: xpReward,
+        attribute_category: attributeCategory,
       });
       onOpenChange(false);
     } finally {
@@ -150,6 +158,29 @@ export function HabitFormDialog({
             />
             <p className="text-xs text-muted-foreground">
               Você também ganha 5 Shards ao completar
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Atributo (opcional)</Label>
+            <Select 
+              value={attributeCategory || 'none'} 
+              onValueChange={(v) => setAttributeCategory(v === 'none' ? null : v as AttributeCategory)}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Selecione um atributo" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Nenhum</SelectItem>
+                {attributeCategoryOptions.map((cat) => (
+                  <SelectItem key={cat} value={cat}>
+                    {ATTRIBUTE_CATEGORIES[cat].emoji} {ATTRIBUTE_CATEGORIES[cat].name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Vincule a um atributo para progressão
             </p>
           </div>
 

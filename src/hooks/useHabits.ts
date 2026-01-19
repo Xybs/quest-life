@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
-import type { Habit, HabitLog, HabitWithLog, HabitFrequency } from '@/types/database';
+import type { Habit, HabitLog, HabitWithLog, HabitFrequency, AttributeCategory } from '@/types/database';
 
 export function useHabits() {
   const { user, refreshProfile } = useAuth();
@@ -60,6 +60,7 @@ export function useHabits() {
     frequency: HabitFrequency;
     target_count: number;
     xp_reward: number;
+    attribute_category?: AttributeCategory | null;
   }) => {
     if (!user) return;
 
@@ -71,6 +72,7 @@ export function useHabits() {
         frequency: data.frequency,
         target_count: data.target_count,
         xp_reward: data.xp_reward,
+        attribute_category: data.attribute_category,
       });
 
       if (error) throw error;

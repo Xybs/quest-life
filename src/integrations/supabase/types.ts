@@ -342,6 +342,9 @@ export type Database = {
       }
       habits: {
         Row: {
+          attribute_category:
+            | Database["public"]["Enums"]["attribute_category"]
+            | null
           created_at: string
           description: string | null
           frequency: Database["public"]["Enums"]["habit_frequency"]
@@ -352,6 +355,9 @@ export type Database = {
           xp_reward: number
         }
         Insert: {
+          attribute_category?:
+            | Database["public"]["Enums"]["attribute_category"]
+            | null
           created_at?: string
           description?: string | null
           frequency?: Database["public"]["Enums"]["habit_frequency"]
@@ -362,6 +368,9 @@ export type Database = {
           xp_reward?: number
         }
         Update: {
+          attribute_category?:
+            | Database["public"]["Enums"]["attribute_category"]
+            | null
           created_at?: string
           description?: string | null
           frequency?: Database["public"]["Enums"]["habit_frequency"]
@@ -571,6 +580,9 @@ export type Database = {
       }
       tasks: {
         Row: {
+          attribute_category:
+            | Database["public"]["Enums"]["attribute_category"]
+            | null
           completed_at: string | null
           created_at: string
           difficulty: Database["public"]["Enums"]["task_difficulty"]
@@ -584,6 +596,9 @@ export type Database = {
           xp_reward: number
         }
         Insert: {
+          attribute_category?:
+            | Database["public"]["Enums"]["attribute_category"]
+            | null
           completed_at?: string | null
           created_at?: string
           difficulty?: Database["public"]["Enums"]["task_difficulty"]
@@ -597,6 +612,9 @@ export type Database = {
           xp_reward?: number
         }
         Update: {
+          attribute_category?:
+            | Database["public"]["Enums"]["attribute_category"]
+            | null
           completed_at?: string | null
           created_at?: string
           difficulty?: Database["public"]["Enums"]["task_difficulty"]
@@ -674,6 +692,12 @@ export type Database = {
       use_healer_ability: { Args: never; Returns: Json }
     }
     Enums: {
+      attribute_category:
+        | "Força"
+        | "Resistência"
+        | "Intelecto"
+        | "Foco"
+        | "Vitalidade"
       goal_category: "Pessoal" | "Profissional"
       goal_status: "Ativa" | "Concluída"
       habit_frequency: "Diário" | "Semanal"
@@ -807,6 +831,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      attribute_category: [
+        "Força",
+        "Resistência",
+        "Intelecto",
+        "Foco",
+        "Vitalidade",
+      ],
       goal_category: ["Pessoal", "Profissional"],
       goal_status: ["Ativa", "Concluída"],
       habit_frequency: ["Diário", "Semanal"],
