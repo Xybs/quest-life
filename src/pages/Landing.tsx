@@ -100,12 +100,12 @@ const Landing: React.FC = () => {
           em uma jornada de RPG. Ganhe XP, suba de nível e desbloqueie recompensas!
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Link to="/auth">
+          <a href="https://checkout.nexano.com.br/checkout/cmkk5hoaf09m7mu1rfoffgfxr?offer=ZRIAMTP">
             <Button size="lg" className="bg-gradient-to-r from-xp to-xp-glow hover:opacity-90 text-background font-semibold px-8">
               <Sparkles className="h-5 w-5 mr-2" />
               Começar Agora
             </Button>
-          </Link>
+          </a>
           <a href="#pricing">
             <Button size="lg" variant="outline" className="border-border hover:bg-accent">
               Ver Planos
@@ -193,25 +193,6 @@ const Landing: React.FC = () => {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="container mx-auto px-4 py-20">
-        <Card className="bg-gradient-to-r from-xp/10 to-xp-glow/10 border-xp/30">
-          <CardContent className="text-center py-12">
-            <Shield className="h-16 w-16 text-xp mx-auto mb-6" />
-            <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
-              Pronto para começar sua aventura?
-            </h2>
-            <p className="text-muted-foreground max-w-lg mx-auto mb-8">
-              Junte-se a milhares de aventureiros que já transformaram sua produtividade em uma jornada épica.
-            </p>
-            <Link to="/auth">
-              <Button size="lg" className="bg-gradient-to-r from-xp to-xp-glow hover:opacity-90 text-background font-semibold px-8">
-                Criar Minha Conta
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-      </section>
 
       {/* Footer */}
       <footer className="border-t border-border/40 bg-background/95">
