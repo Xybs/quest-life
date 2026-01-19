@@ -14,6 +14,73 @@ export type Database = {
   }
   public: {
     Tables: {
+      attribute_milestones: {
+        Row: {
+          achieved_at: string
+          id: string
+          milestone_key: string
+          user_id: string
+        }
+        Insert: {
+          achieved_at?: string
+          id?: string
+          milestone_key: string
+          user_id: string
+        }
+        Update: {
+          achieved_at?: string
+          id?: string
+          milestone_key?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attribute_milestones_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      attributes: {
+        Row: {
+          focus: number
+          intellect: number
+          resilience: number
+          strength: number
+          updated_at: string
+          user_id: string
+          vitality: number
+        }
+        Insert: {
+          focus?: number
+          intellect?: number
+          resilience?: number
+          strength?: number
+          updated_at?: string
+          user_id: string
+          vitality?: number
+        }
+        Update: {
+          focus?: number
+          intellect?: number
+          resilience?: number
+          strength?: number
+          updated_at?: string
+          user_id?: string
+          vitality?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attributes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       avatar: {
         Row: {
           accessory_id: string | null
@@ -88,6 +155,83 @@ export type Database = {
           weapon_id?: string | null
         }
         Relationships: []
+      }
+      base: {
+        Row: {
+          created_at: string
+          id: string
+          level: number
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          level?: number
+          name?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          level?: number
+          name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "base_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      base_structures: {
+        Row: {
+          base_id: string
+          id: string
+          is_active: boolean
+          level: number
+          structure_key: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          base_id: string
+          id?: string
+          is_active?: boolean
+          level?: number
+          structure_key: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          base_id?: string
+          id?: string
+          is_active?: boolean
+          level?: number
+          structure_key?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "base_structures_base_id_fkey"
+            columns: ["base_id"]
+            isOneToOne: false
+            referencedRelation: "base"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "base_structures_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       bodies: {
         Row: {
@@ -512,10 +656,20 @@ export type Database = {
     }
     Functions: {
       calculate_daily_streaks: { Args: never; Returns: Json }
+      check_attribute_progression: {
+        Args: { p_user_id: string }
+        Returns: Json
+      }
+      check_structure_progression: {
+        Args: { p_user_id: string }
+        Returns: Json
+      }
       claim_reward: { Args: { p_reward_id: string }; Returns: Json }
       complete_task: { Args: { task_id: string }; Returns: Json }
+      get_campfire_xp_bonus: { Args: { p_user_id: string }; Returns: number }
       get_weekly_summary: { Args: never; Returns: Json }
       increment_habit: { Args: { p_habit_id: string }; Returns: Json }
+      initialize_player_rpg: { Args: { p_user_id: string }; Returns: undefined }
       reset_daily_tasks: { Args: never; Returns: undefined }
       use_healer_ability: { Args: never; Returns: Json }
     }
