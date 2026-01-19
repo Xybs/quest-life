@@ -21,14 +21,16 @@ const ShardIcon = ({ className, ...props }: LucideProps) => (
     <path d="M9 15l3 7 3-7-3-2-3 2z" fill="currentColor" opacity="0.8" />
   </svg>
 );
+import { InfoIcon } from './mentor/InfoIcon';
 
 interface ShardsBadgeProps {
   shards: number;
   size?: 'sm' | 'md' | 'lg';
   showLabel?: boolean;
+  showInfoIcon?: boolean;
 }
 
-export function ShardsBadge({ shards, size = 'md', showLabel = true }: ShardsBadgeProps) {
+export function ShardsBadge({ shards, size = 'md', showLabel = true, showInfoIcon = false }: ShardsBadgeProps) {
   const sizeClasses = {
     sm: 'text-xs px-2 py-0.5',
     md: 'text-sm px-2.5 py-1',
@@ -45,6 +47,7 @@ export function ShardsBadge({ shards, size = 'md', showLabel = true }: ShardsBad
     <div className={`inline-flex items-center gap-1.5 rounded-full bg-shard/20 text-shard font-medium ${sizeClasses[size]}`}>
       <ShardIcon className={iconSizes[size]} />
       {showLabel && <span>{shards.toLocaleString('pt-BR')}</span>}
+      {showInfoIcon && <InfoIcon topic="shards" size="sm" />}
     </div>
   );
 }

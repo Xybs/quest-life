@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Flame, Sparkles, AlertCircle } from 'lucide-react';
 import { BaseStructure, STRUCTURE_INFO } from '@/hooks/useBase';
 import { useAuth } from '@/contexts/AuthContext';
+import { InfoIcon } from './mentor/InfoIcon';
 
 interface CampfireCardProps {
   structure: BaseStructure;
@@ -56,6 +57,7 @@ export const CampfireCard: React.FC<CampfireCardProps> = ({ structure }) => {
           <div className="flex items-center gap-2">
             <Flame className={`w-6 h-6 ${getFlameColor()} ${structure.is_active && structure.level >= 2 ? 'animate-pulse' : ''}`} />
             <span>{info.name}</span>
+            <InfoIcon topic="campfire" />
           </div>
           <Badge variant={structure.is_active ? 'default' : 'secondary'} className="text-xs">
             Nível {structure.level}

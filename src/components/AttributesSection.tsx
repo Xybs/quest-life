@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Sparkles } from 'lucide-react';
 import { AttributeBar } from './AttributeBar';
 import { Attributes, ATTRIBUTE_INFO } from '@/hooks/useBase';
+import { InfoIcon } from './mentor/InfoIcon';
 
 interface AttributesSectionProps {
   attributes: Attributes | null;
@@ -45,6 +46,7 @@ export const AttributesSection: React.FC<AttributesSectionProps> = ({
         <CardTitle className="flex items-center gap-2 text-base">
           <Sparkles className="w-4 h-4" />
           Atributos
+          <InfoIcon topic="attributes" />
         </CardTitle>
         <p className="text-xs text-muted-foreground">
           Atributos aumentam conforme você alcança marcos reais
@@ -57,6 +59,7 @@ export const AttributesSection: React.FC<AttributesSectionProps> = ({
               key={key}
               attributeKey={key}
               value={attributes[key]}
+              showInfoIcon
             />
           ))}
         </div>

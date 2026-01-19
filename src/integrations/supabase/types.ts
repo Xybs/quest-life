@@ -411,6 +411,67 @@ export type Database = {
         }
         Relationships: []
       }
+      mentor_log: {
+        Row: {
+          id: string
+          message_content: string
+          message_key: string
+          shown_at: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          message_content: string
+          message_key: string
+          shown_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          message_content?: string
+          message_key?: string
+          shown_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mentor_log_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      npc_state: {
+        Row: {
+          last_interaction_at: string | null
+          mentor_stage: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          last_interaction_at?: string | null
+          mentor_stage?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          last_interaction_at?: string | null
+          mentor_stage?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "npc_state_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar: string | null
