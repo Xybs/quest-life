@@ -273,6 +273,7 @@ export type Database = {
           level: number
           longest_streak: number
           name: string
+          password_temporary: boolean | null
           selected_body_id: string | null
           selected_head_id: string | null
           shards: number
@@ -294,6 +295,7 @@ export type Database = {
           level?: number
           longest_streak?: number
           name: string
+          password_temporary?: boolean | null
           selected_body_id?: string | null
           selected_head_id?: string | null
           shards?: number
@@ -315,6 +317,7 @@ export type Database = {
           level?: number
           longest_streak?: number
           name?: string
+          password_temporary?: boolean | null
           selected_body_id?: string | null
           selected_head_id?: string | null
           shards?: number
