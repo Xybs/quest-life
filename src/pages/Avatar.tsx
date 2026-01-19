@@ -113,10 +113,30 @@ export default function Avatar() {
     
     // Save class if changed
     if (profile && selectedClass !== profile.class) {
+      // Check if class change is allowed (7 days cooldown)
+      if (profile.class_changed_at) {
+        const changedAt = new Date(profile.class_changed_at);
+        const unlockAt = new Date(changedAt);
+        unlockAt.setDate(unlockAt.getDate() + 7);
+        
+        if (new Date() < unlockAt) {
+          const daysLeft = Math.ceil((unlockAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+          toast.error(`Troca de classe bloqueada por mais ${daysLeft} dia${daysLeft !== 1 ? 's' : ''}`);
+          return;
+        }
+      }
+      
       setIsSavingClass(true);
       try {
         // If changing TO Tank class, activate shield if not recently used
-        const updateData: { class: string; shield_active?: boolean } = { class: selectedClass };
+        const updateData: { 
+          class: string; 
+          shield_active?: boolean; 
+          class_changed_at: string;
+        } = { 
+          class: selectedClass,
+          class_changed_at: new Date().toISOString(),
+        };
         
         if (selectedClass === 'Tank') {
           // Activate shield for new Tank if not recently used (within 5 days)
@@ -127,6 +147,9 @@ export default function Avatar() {
           if (!shieldUsedRecently) {
             updateData.shield_active = true;
           }
+        } else {
+          // If changing FROM Tank to another class, deactivate shield
+          updateData.shield_active = false;
         }
         
         const { error } = await supabase
@@ -394,22 +417,59 @@ export default function Avatar() {
                   <Sword className="w-4 h-4" />
                   Classe
                 </CardTitle>
+                {/* Class change cooldown info */}
+                {profile?.class_changed_at && (() => {
+                  const changedAt = new Date(profile.class_changed_at);
+                  const unlockAt = new Date(changedAt);
+                  unlockAt.setDate(unlockAt.getDate() + 7);
+                  const now = new Date();
+                  const daysLeft = Math.max(0, Math.ceil((unlockAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
+                  
+                  if (daysLeft > 0) {
+                    return (
+                      <p className="text-xs text-amber-500 flex items-center gap-1">
+                        <Lock className="w-3 h-3" />
+                        Troca bloqueada por {daysLeft} dia{daysLeft !== 1 ? 's' : ''}
+                      </p>
+                    );
+                  }
+                  return null;
+                })()}
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {(Object.keys(CHARACTER_CLASSES) as CharacterClass[]).map((cls) => {
                     const classInfo = CHARACTER_CLASSES[cls];
                     const isSelected = selectedClass === cls;
+                    const isCurrentClass = profile?.class === cls;
+                    
+                    // Check if class change is locked (7 days cooldown)
+                    let isLocked = false;
+                    if (profile?.class_changed_at && !isCurrentClass) {
+                      const changedAt = new Date(profile.class_changed_at);
+                      const unlockAt = new Date(changedAt);
+                      unlockAt.setDate(unlockAt.getDate() + 7);
+                      isLocked = new Date() < unlockAt;
+                    }
+                    
                     return (
                       <button
                         key={cls}
-                        onClick={() => setSelectedClass(cls)}
-                        className={`p-4 rounded-lg border-2 transition-all text-left ${
+                        onClick={() => !isLocked && setSelectedClass(cls)}
+                        disabled={isLocked}
+                        className={`p-4 rounded-lg border-2 transition-all text-left relative ${
                           isSelected
                             ? CLASS_COLORS[cls]
-                            : 'border-muted bg-muted/30 hover:border-muted-foreground'
+                            : isLocked
+                              ? 'border-muted bg-muted/20 opacity-50 cursor-not-allowed'
+                              : 'border-muted bg-muted/30 hover:border-muted-foreground'
                         }`}
                       >
+                        {isLocked && (
+                          <div className="absolute top-2 right-2">
+                            <Lock className="w-4 h-4 text-muted-foreground" />
+                          </div>
+                        )}
                         <div className="flex items-center gap-2 mb-2">
                           {CLASS_ICONS[cls]}
                           <span className="font-medium">{classInfo.name}</span>

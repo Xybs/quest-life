@@ -25,6 +25,7 @@ export interface Profile {
   shield_used_at: string | null;
   last_heal_at: string | null;
   initialized: boolean;
+  class_changed_at: string | null;
 }
 
 export interface Goal {
