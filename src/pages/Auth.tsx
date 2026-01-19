@@ -88,6 +88,16 @@ const Auth: React.FC = () => {
 
         {/* Form Card */}
         <div className="glass-card p-8 fade-in-up" style={{ animationDelay: '0.1s' }}>
+          {/* First Access Info Box - Only show on login mode */}
+          {isLogin && (
+            <div className="bg-accent/10 border border-accent/20 rounded-lg p-4 mb-6">
+              <p className="text-sm font-medium text-accent mb-2">🎮 Primeiro acesso?</p>
+              <p className="text-xs text-muted-foreground">
+                Use o <strong>e-mail</strong> utilizado na compra como login e o <strong>CPF</strong> (apenas números) como senha.
+              </p>
+            </div>
+          )}
+
           <h2 className="text-xl font-semibold mb-6 text-center">
             {isLogin ? 'Entrar na sua conta' : 'Criar sua conta'}
           </h2>
