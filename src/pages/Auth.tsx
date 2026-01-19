@@ -4,8 +4,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Sparkles, Loader2, Mail, Lock } from 'lucide-react';
+import { Sparkles, Loader2, Mail, Lock, AlertTriangle, CreditCard } from 'lucide-react';
 import { z } from 'zod';
+
+const NEXANO_CHECKOUT_URL = 'https://pay.nexano.io/PLhmk3ao';
 
 const emailSchema = z.string().email('Email inválido');
 const passwordSchema = z.string().min(6, 'Senha deve ter no mínimo 6 caracteres');
@@ -15,6 +17,7 @@ const Auth: React.FC = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [isPaymentDeclined, setIsPaymentDeclined] = useState(false);
   
   const { signIn, user } = useAuth();
   const navigate = useNavigate();
@@ -28,6 +31,7 @@ const Auth: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setIsPaymentDeclined(false);
     setLoading(true);
 
     try {
@@ -36,7 +40,9 @@ const Auth: React.FC = () => {
 
       const { error } = await signIn(email, password);
       if (error) {
-        if (error.message.includes('Invalid login credentials')) {
+        if (error.message === 'PAYMENT_DECLINED') {
+          setIsPaymentDeclined(true);
+        } else if (error.message.includes('Invalid login credentials')) {
           setError('Email ou senha incorretos.');
         } else {
           setError(error.message);
@@ -114,7 +120,28 @@ const Auth: React.FC = () => {
               </div>
             </div>
 
-            {error && (
+            {isPaymentDeclined && (
+              <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-4 space-y-3">
+                <div className="flex items-center gap-2 text-destructive">
+                  <AlertTriangle className="h-5 w-5" />
+                  <p className="font-medium">Pagamento Recusado</p>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Seu acesso foi bloqueado devido a um problema com o pagamento. 
+                  Para continuar usando o QuestLife, regularize sua assinatura.
+                </p>
+                <Button
+                  type="button"
+                  className="w-full btn-hero"
+                  onClick={() => window.open(NEXANO_CHECKOUT_URL, '_blank')}
+                >
+                  <CreditCard className="h-4 w-4 mr-2" />
+                  Regularizar Pagamento
+                </Button>
+              </div>
+            )}
+
+            {error && !isPaymentDeclined && (
               <p className="text-sm text-destructive text-center">{error}</p>
             )}
 

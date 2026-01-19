@@ -175,7 +175,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // Sign out the blocked user immediately
         await supabase.auth.signOut();
         return { 
-          error: new Error('Sua conta está bloqueada. Entre em contato com o suporte.') 
+          error: new Error('PAYMENT_DECLINED') 
         };
       }
     }
