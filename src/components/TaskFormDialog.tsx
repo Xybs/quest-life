@@ -15,8 +15,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Task, Goal, TaskDifficulty, TaskType, XP_BY_DIFFICULTY } from '@/types/database';
+import { Task, Goal, TaskDifficulty, TaskType, XP_BY_DIFFICULTY, AttributeCategory, ATTRIBUTE_CATEGORIES } from '@/types/database';
 import { Loader2 } from 'lucide-react';
+
+const attributeCategoryOptions: AttributeCategory[] = ['Força', 'Resistência', 'Intelecto', 'Foco', 'Vitalidade'];
 
 interface TaskFormDialogProps {
   open: boolean;
@@ -40,6 +42,7 @@ const TaskFormDialog: React.FC<TaskFormDialogProps> = ({
   const [type, setType] = useState<TaskType>('Única');
   const [goalId, setGoalId] = useState<string | null>(null);
   const [dueDate, setDueDate] = useState('');
+  const [attributeCategory, setAttributeCategory] = useState<AttributeCategory | null>(null);
 
   useEffect(() => {
     if (task) {
@@ -49,6 +52,7 @@ const TaskFormDialog: React.FC<TaskFormDialogProps> = ({
       setType(task.type);
       setGoalId(task.goal_id);
       setDueDate(task.due_date || '');
+      setAttributeCategory(task.attribute_category);
     } else {
       setTitle('');
       setDifficulty('Fácil');
@@ -56,6 +60,7 @@ const TaskFormDialog: React.FC<TaskFormDialogProps> = ({
       setType('Única');
       setGoalId(null);
       setDueDate('');
+      setAttributeCategory(null);
     }
   }, [task, open]);
 
@@ -77,6 +82,7 @@ const TaskFormDialog: React.FC<TaskFormDialogProps> = ({
         type,
         goal_id: goalId,
         due_date: dueDate || null,
+        attribute_category: attributeCategory,
       });
       onOpenChange(false);
     } finally {
@@ -147,6 +153,29 @@ const TaskFormDialog: React.FC<TaskFormDialogProps> = ({
                 <SelectItem value="Semanal">📅 Semanal</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Atributo (opcional)</Label>
+            <Select 
+              value={attributeCategory || 'none'} 
+              onValueChange={(v) => setAttributeCategory(v === 'none' ? null : v as AttributeCategory)}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Selecione um atributo" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Nenhum</SelectItem>
+                {attributeCategoryOptions.map((cat) => (
+                  <SelectItem key={cat} value={cat}>
+                    {ATTRIBUTE_CATEGORIES[cat].emoji} {ATTRIBUTE_CATEGORIES[cat].name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Vincule a um atributo para progressão
+            </p>
           </div>
 
           <div className="space-y-2">

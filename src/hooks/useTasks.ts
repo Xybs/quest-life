@@ -53,6 +53,7 @@ export const useTasks = () => {
         type: task.type || 'Única',
         goal_id: task.goal_id,
         due_date: task.due_date,
+        attribute_category: task.attribute_category,
       });
 
     if (error) {
@@ -83,6 +84,7 @@ export const useTasks = () => {
         type: task.type,
         goal_id: task.goal_id,
         due_date: task.due_date,
+        attribute_category: task.attribute_category,
       })
       .eq('id', task.id);
 

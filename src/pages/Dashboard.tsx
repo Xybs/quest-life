@@ -4,8 +4,9 @@ import { useTasks } from '@/hooks/useTasks';
 import { useGoals } from '@/hooks/useGoals';
 import { useHabits } from '@/hooks/useHabits';
 import { useRewards } from '@/hooks/useRewards';
+import { useBase } from '@/hooks/useBase';
 import { Task, CHARACTER_CLASSES } from '@/types/database';
-import type { HabitWithLog, CharacterClass } from '@/types/database';
+import type { HabitWithLog, CharacterClass, AttributeCategory } from '@/types/database';
 import Navigation from '@/components/Navigation';
 import LevelBadge from '@/components/LevelBadge';
 import XpProgressBar from '@/components/XpProgressBar';
@@ -18,11 +19,13 @@ import TaskFormDialog from '@/components/TaskFormDialog';
 import GoalFormDialog from '@/components/GoalFormDialog';
 import { HabitFormDialog } from '@/components/HabitFormDialog';
 import { HabitCard } from '@/components/HabitCard';
+import { AttributesSection } from '@/components/AttributesSection';
+import { CampfireCard } from '@/components/CampfireCard';
 import EmptyState from '@/components/EmptyState';
 import Confetti from '@/components/Confetti';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Plus, Target, ListTodo, Sparkles, Repeat, Gift, Heart, Shield, Sword } from 'lucide-react';
+import { Plus, Target, ListTodo, Sparkles, Repeat, Gift, Heart, Shield, Sword, Castle, ChevronRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
@@ -128,6 +131,7 @@ const Dashboard: React.FC = () => {
   const { goals, createGoal } = useGoals();
   const { habits, incrementHabit, createHabit, updateHabit, deleteHabit } = useHabits();
   const { rewards, createReward } = useRewards();
+  const { base, structures, attributes, isLoading: baseLoading } = useBase();
   const { toast } = useToast();
   
   const [showTaskForm, setShowTaskForm] = useState(false);
@@ -272,6 +276,7 @@ const Dashboard: React.FC = () => {
     frequency: 'Diário' | 'Semanal';
     target_count: number;
     xp_reward: number;
+    attribute_category?: AttributeCategory | null;
   }) => {
     if (editingHabit) {
       await updateHabit(editingHabit.id, habit);
@@ -280,6 +285,8 @@ const Dashboard: React.FC = () => {
     }
     setEditingHabit(null);
   };
+
+  const campfireStructure = structures?.find(s => s.structure_key === 'campfire');
 
   if (!profile) return null;
 
@@ -364,6 +371,30 @@ const Dashboard: React.FC = () => {
           <WeeklySummaryCard />
         </div>
 
+        {/* Base & Attributes Section */}
+        <div className="mb-8 fade-in-up" style={{ animationDelay: '0.2s' }}>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-semibold flex items-center gap-2">
+              <Castle className="h-5 w-5 text-primary" />
+              Sua Base
+            </h2>
+            <Link 
+              to="/base" 
+              className="text-sm text-primary hover:underline flex items-center gap-1"
+            >
+              Ver detalhes <ChevronRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="grid md:grid-cols-2 gap-4">
+            {campfireStructure && (
+              <CampfireCard structure={campfireStructure} />
+            )}
+            <AttributesSection 
+              attributes={attributes} 
+              isLoading={baseLoading} 
+            />
+          </div>
+        </div>
 
         {/* Quick Actions */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 fade-in-up" style={{ animationDelay: '0.25s' }}>
