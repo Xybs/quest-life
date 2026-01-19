@@ -18,21 +18,25 @@ const Auth: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [isPaymentDeclined, setIsPaymentDeclined] = useState(false);
+  const [isProcessingLogin, setIsProcessingLogin] = useState(false);
   
   const { signIn, user } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (user) {
+    // Only redirect if user is logged in AND we're not in the middle of processing a login
+    // This prevents race condition where redirect happens before blocked check completes
+    if (user && !isProcessingLogin && !isPaymentDeclined) {
       navigate('/');
     }
-  }, [user, navigate]);
+  }, [user, navigate, isProcessingLogin, isPaymentDeclined]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setIsPaymentDeclined(false);
     setLoading(true);
+    setIsProcessingLogin(true);
 
     try {
       emailSchema.parse(email);
@@ -47,6 +51,13 @@ const Auth: React.FC = () => {
         } else {
           setError(error.message);
         }
+        // Keep isProcessingLogin true if payment declined to prevent redirect
+        if (error.message !== 'PAYMENT_DECLINED') {
+          setIsProcessingLogin(false);
+        }
+      } else {
+        // Login successful, allow redirect
+        setIsProcessingLogin(false);
       }
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -54,6 +65,7 @@ const Auth: React.FC = () => {
       } else {
         setError('Ocorreu um erro. Tente novamente.');
       }
+      setIsProcessingLogin(false);
     } finally {
       setLoading(false);
     }
