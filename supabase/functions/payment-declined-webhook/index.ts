@@ -25,8 +25,8 @@ Deno.serve(async (req) => {
     const payload = await req.json();
     console.log('Received payment declined webhook:', JSON.stringify(payload, null, 2));
 
-    // Validate webhook token
-    const webhookSecret = Deno.env.get('WEBHOOK_SECRET');
+    // Validate webhook token - uses dedicated secret for declined payments
+    const webhookSecret = Deno.env.get('PAYMENT_DECLINED_WEBHOOK_SECRET');
     const headerToken = req.headers.get('X-Webhook-Token') || 
                         req.headers.get('Authorization')?.replace('Bearer ', '') ||
                         req.headers.get('X-Api-Key');
