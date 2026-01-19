@@ -21,6 +21,7 @@ import { HabitFormDialog } from '@/components/HabitFormDialog';
 import { HabitCard } from '@/components/HabitCard';
 import { AttributesSection } from '@/components/AttributesSection';
 import { CampfireCard } from '@/components/CampfireCard';
+import { BaseImage } from '@/components/BaseImage';
 import EmptyState from '@/components/EmptyState';
 import Confetti from '@/components/Confetti';
 import { Button } from '@/components/ui/button';
@@ -385,10 +386,18 @@ const Dashboard: React.FC = () => {
               Ver detalhes <ChevronRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid md:grid-cols-3 gap-4">
+            {/* Base Image */}
+            <Link to="/base" className="glass-card p-4 hover:border-primary/50 transition-colors cursor-pointer">
+              <BaseImage level={base?.level ?? 1} showLabel={true} />
+            </Link>
+            
+            {/* Campfire Card */}
             {campfireStructure && (
               <CampfireCard structure={campfireStructure} />
             )}
+            
+            {/* Attributes */}
             <AttributesSection 
               attributes={attributes} 
               isLoading={baseLoading} 
