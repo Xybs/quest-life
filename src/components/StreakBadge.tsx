@@ -1,19 +1,22 @@
 import React from 'react';
 import { Flame } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { InfoIcon } from './mentor/InfoIcon';
 
 interface StreakBadgeProps {
   streak: number;
   size?: 'sm' | 'md' | 'lg';
   showLabel?: boolean;
   animate?: boolean;
+  showInfoIcon?: boolean;
 }
 
 const StreakBadge: React.FC<StreakBadgeProps> = ({ 
   streak, 
   size = 'md',
   showLabel = true,
-  animate = false 
+  animate = false,
+  showInfoIcon = false
 }) => {
   const sizeClasses = {
     sm: 'text-sm gap-1',
@@ -66,6 +69,7 @@ const StreakBadge: React.FC<StreakBadgeProps> = ({
           {streak === 1 ? 'dia' : 'dias'}
         </span>
       )}
+      {showInfoIcon && <InfoIcon topic="streak" size="sm" />}
     </div>
   );
 };

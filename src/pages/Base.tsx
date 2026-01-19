@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowLeft, Castle, Flame } from 'lucide-react';
 import StreakBadge from '@/components/StreakBadge';
+import { InfoIcon } from '@/components/mentor/InfoIcon';
 
 export default function BasePage() {
   const navigate = useNavigate();
@@ -51,9 +52,10 @@ export default function BasePage() {
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <div>
-              <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+            <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
                 <Castle className="w-6 h-6 text-accent" />
                 {base?.name ?? 'Acampamento'}
+                <InfoIcon topic="base" />
               </h1>
               <p className="text-sm text-muted-foreground">Sua base de operações</p>
             </div>
@@ -61,7 +63,7 @@ export default function BasePage() {
           
           {/* Current streak */}
           {profile && (
-            <StreakBadge streak={profile.current_streak} size="lg" />
+            <StreakBadge streak={profile.current_streak} size="lg" showInfoIcon />
           )}
         </div>
 
