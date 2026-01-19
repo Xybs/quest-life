@@ -13,6 +13,7 @@ import Tasks from "./pages/Tasks";
 import Habits from "./pages/Habits";
 import Rewards from "./pages/Rewards";
 import Avatar from "./pages/Avatar";
+import Base from "./pages/Base";
 import Help from "./pages/Help";
 import NotFound from "./pages/NotFound";
 
@@ -34,6 +35,7 @@ const App = () => (
             <Route path="/habitos" element={<ProtectedRoute><Habits /></ProtectedRoute>} />
             <Route path="/recompensas" element={<ProtectedRoute><Rewards /></ProtectedRoute>} />
             <Route path="/avatar" element={<ProtectedRoute><Avatar /></ProtectedRoute>} />
+            <Route path="/base" element={<ProtectedRoute><Base /></ProtectedRoute>} />
             <Route path="/ajuda" element={<ProtectedRoute><Help /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>

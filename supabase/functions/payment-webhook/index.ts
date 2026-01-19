@@ -261,6 +261,17 @@ Deno.serve(async (req) => {
       console.log('Sample tasks created for user:', newUser.user.id)
     }
 
+    // 9. Initialize RPG system (base, structures, attributes)
+    const { error: rpgError } = await supabaseAdmin.rpc('initialize_player_rpg', {
+      p_user_id: newUser.user.id
+    })
+
+    if (rpgError) {
+      console.error('Error initializing RPG:', rpgError)
+    } else {
+      console.log('RPG system initialized for user:', newUser.user.id)
+    }
+
     console.log('Webhook processing completed successfully for user:', newUser.user.id)
     
     return new Response(JSON.stringify({ 

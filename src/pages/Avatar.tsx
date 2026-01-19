@@ -15,10 +15,12 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import Navigation from '@/components/Navigation';
 import { LayeredAvatar } from '@/components/LayeredAvatar';
+import { AttributesSection } from '@/components/AttributesSection';
 import { Save, ArrowLeft, User, Lock, Shield, Sword, Heart } from 'lucide-react';
 import { CharacterClass, CHARACTER_CLASSES } from '@/types/database';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useBase } from '@/hooks/useBase';
 
 const CLASS_ICONS: Record<CharacterClass, React.ReactNode> = {
   'Dano': <Sword className="w-5 h-5" />,
@@ -36,6 +38,7 @@ export default function Avatar() {
   const navigate = useNavigate();
   const { user, loading: authLoading, profile, refreshProfile } = useAuth();
   const { avatar, isLoading, saveAvatar, switchGender } = useAvatarFF();
+  const { attributes, isLoading: attributesLoading } = useBase();
 
   // Bust cache for sprites when files are replaced (same filename)
   const [spriteCacheKey] = useState(() => Date.now());
@@ -482,6 +485,9 @@ export default function Avatar() {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Attributes Section */}
+            <AttributesSection attributes={attributes} isLoading={attributesLoading} />
 
             {/* Coming Soon sections */}
             <Card className="opacity-60">
