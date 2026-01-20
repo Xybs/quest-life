@@ -60,7 +60,7 @@ export default function Habits() {
         onComplete={() => setShowConfetti(false)}
       />
       
-      <main className="container mx-auto px-4 pt-28 md:pt-24 pb-6 max-w-4xl">
+      <main className="container mx-auto px-4 py-6 max-w-4xl">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
