@@ -54,7 +54,7 @@ const Navigation: React.FC = () => {
                 className={`
                   flex items-center gap-2 px-4 py-2 rounded-lg transition-colors
                   ${location.pathname === to
-                    ? 'bg-primary text-primary-foreground'
+                    ? 'bg-nav-active text-nav-active-foreground'
                     : 'hover:bg-secondary text-muted-foreground hover:text-foreground'
                   }
                 `}
@@ -105,7 +105,7 @@ const Navigation: React.FC = () => {
                           className={`
                             flex items-center gap-3 px-3 py-2 rounded-lg transition-colors
                             ${location.pathname === to
-                              ? 'bg-primary text-primary-foreground'
+                              ? 'bg-nav-active text-nav-active-foreground'
                               : 'hover:bg-secondary text-muted-foreground hover:text-foreground'
                             }
                           `}
