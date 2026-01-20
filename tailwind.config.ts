@@ -75,6 +75,18 @@ export default {
           DEFAULT: "hsl(var(--streak))",
           glow: "hsl(var(--streak-glow))",
         },
+        "nav-active": {
+          DEFAULT: "hsl(var(--nav-active))",
+          foreground: "hsl(var(--nav-active-foreground))",
+        },
+        "action-create": {
+          DEFAULT: "hsl(var(--action-create))",
+          foreground: "hsl(var(--action-create-foreground))",
+        },
+        "action-complete": {
+          DEFAULT: "hsl(var(--action-complete))",
+          foreground: "hsl(var(--action-complete-foreground))",
+        },
         difficulty: {
           easy: "hsl(var(--difficulty-easy))",
           medium: "hsl(var(--difficulty-medium))",

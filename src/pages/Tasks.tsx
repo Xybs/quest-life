@@ -138,10 +138,11 @@ const Tasks: React.FC = () => {
               setEditingTask(null);
               setShowForm(true);
             }}
-            className="btn-hero"
+            className="bg-action-create text-action-create-foreground hover:bg-action-create/90"
           >
             <Plus className="h-4 w-4 mr-2" />
-            Nova Tarefa
+            <span className="hidden sm:inline">Nova Tarefa</span>
+            <span className="sm:hidden">Nova</span>
           </Button>
         </div>
 

@@ -69,9 +69,13 @@ export default function Habits() {
               {completedToday}/{totalHabits} completados hoje
             </p>
           </div>
-          <Button onClick={() => { setEditingHabit(null); setFormOpen(true); }}>
+          <Button 
+            onClick={() => { setEditingHabit(null); setFormOpen(true); }}
+            className="bg-action-create text-action-create-foreground hover:bg-action-create/90"
+          >
             <Plus className="h-4 w-4 mr-2" />
-            Novo Hábito
+            <span className="hidden sm:inline">Novo Hábito</span>
+            <span className="sm:hidden">Novo</span>
           </Button>
         </div>
 
