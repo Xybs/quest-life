@@ -2,8 +2,21 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-webhook-token, x-api-key',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-webhook-token',
 };
+
+// Helper function for timing-safe token comparison using constant-time algorithm
+function timingSafeCompare(a: string, b: string): boolean {
+  if (a.length !== b.length) {
+    return false
+  }
+  
+  let result = 0
+  for (let i = 0; i < a.length; i++) {
+    result |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  }
+  return result === 0
+}
 
 Deno.serve(async (req) => {
   // Handle CORS preflight requests
@@ -25,20 +38,30 @@ Deno.serve(async (req) => {
     const payload = await req.json();
     console.log('Received payment declined webhook:', JSON.stringify(payload, null, 2));
 
-    // Validate webhook token - uses dedicated secret for declined payments
-    const webhookSecret = Deno.env.get('PAYMENT_DECLINED_WEBHOOK_SECRET');
-    const headerToken = req.headers.get('X-Webhook-Token') || 
-                        req.headers.get('Authorization')?.replace('Bearer ', '') ||
-                        req.headers.get('X-Api-Key');
-    const bodyToken = payload?.token || payload?.webhook_token || payload?.api_key;
+    // Validate webhook token - header-only validation with timing-safe comparison
+    // Accept only standard header locations: X-Webhook-Token or Authorization Bearer
+    const webhookToken = req.headers.get('X-Webhook-Token') || 
+                         req.headers.get('Authorization')?.replace('Bearer ', '');
     
-    const receivedToken = headerToken || bodyToken;
+    const expectedToken = Deno.env.get('PAYMENT_DECLINED_WEBHOOK_SECRET');
     
-    if (!webhookSecret || receivedToken !== webhookSecret) {
-      console.error('Invalid or missing webhook token');
-      console.log('Expected:', webhookSecret ? '[SET]' : '[NOT SET]');
-      console.log('Received via header:', headerToken ? '[PROVIDED]' : '[NOT PROVIDED]');
-      console.log('Received via body:', bodyToken ? '[PROVIDED]' : '[NOT PROVIDED]');
+    console.log('Webhook token validation:', { 
+      hasToken: !!webhookToken,
+      hasExpectedToken: !!expectedToken
+    });
+    
+    if (!expectedToken || !webhookToken) {
+      console.error('Missing webhook token');
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    
+    // Use timing-safe comparison to prevent timing attacks
+    const isValidToken = timingSafeCompare(webhookToken, expectedToken);
+    if (!isValidToken) {
+      console.error('Invalid webhook token');
       return new Response(
         JSON.stringify({ error: 'Unauthorized' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -58,7 +81,7 @@ Deno.serve(async (req) => {
     const reason = payload?.reason || payload?.decline_reason || 
                    payload?.status_reason || 'Compra recusada';
 
-    console.log('Extracted buyer info:', { email, document: document ? '[PROVIDED]' : '[NOT PROVIDED]', transactionId, reason });
+    console.log('Extracted buyer info:', { email, hasDocument: !!document, transactionId, reason });
 
     // We need at least email or document to identify the user
     if (!email && !document) {
@@ -100,7 +123,7 @@ Deno.serve(async (req) => {
       if (existingUser) {
         userId = existingUser.id;
         userEmail = existingUser.email || null;
-        console.log('Found user by email:', userEmail);
+        console.log('Found user by email');
       }
     }
 
@@ -113,7 +136,7 @@ Deno.serve(async (req) => {
 
     // If user not found, log and return success
     if (!userId) {
-      console.log('User not found in system for declined payment:', { email, document: document ? '[PROVIDED]' : '[NOT PROVIDED]' });
+      console.log('User not found in system for declined payment');
       return new Response(
         JSON.stringify({ 
           success: true, 
@@ -137,12 +160,11 @@ Deno.serve(async (req) => {
     }
 
     if (profile?.blocked) {
-      console.log('User already blocked:', { userId, blockedAt: profile.blocked_at, reason: profile.blocked_reason });
+      console.log('User already blocked');
       return new Response(
         JSON.stringify({ 
           success: true, 
           message: 'User already blocked',
-          user_email: userEmail,
           transaction_id: transactionId,
           blocked_at: profile.blocked_at
         }),
@@ -168,13 +190,13 @@ Deno.serve(async (req) => {
       throw updateError;
     }
 
-    console.log('User blocked successfully:', { userId, userEmail, transactionId, reason: blockedReason });
+    console.log('User blocked successfully');
 
     // Optionally: Invalidate active sessions by signing out the user
     // This forces them to re-authenticate (which will fail due to blocked status)
     try {
       await supabaseAdmin.auth.admin.signOut(userId, 'global');
-      console.log('User sessions invalidated:', userId);
+      console.log('User sessions invalidated');
     } catch (signOutError) {
       // Log but don't fail - the block is the important part
       console.warn('Could not invalidate sessions (non-critical):', signOutError);
@@ -184,10 +206,8 @@ Deno.serve(async (req) => {
       JSON.stringify({
         success: true,
         message: 'User blocked successfully',
-        user_email: userEmail,
         transaction_id: transactionId,
-        blocked_at: blockedAt,
-        blocked_reason: blockedReason
+        blocked_at: blockedAt
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
