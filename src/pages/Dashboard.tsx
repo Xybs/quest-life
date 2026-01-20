@@ -305,7 +305,7 @@ const Dashboard: React.FC = () => {
         />
       )}
       
-      <main className="container mx-auto px-4 pt-28 md:pt-24">
+      <main className="container mx-auto px-4 py-6">
         {/* Welcome Header */}
         <div className="mb-8 fade-in-up">
           <h1 className="text-2xl md:text-3xl font-bold mb-2">

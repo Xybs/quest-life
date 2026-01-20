@@ -49,7 +49,7 @@ const Help = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <div className="p-4 pb-24 md:pb-8 pt-28 md:pt-24">
+      <div className="p-4 pb-24 md:pb-8">
         <div className="max-w-4xl mx-auto space-y-6">
           {/* Header with Mentor */}
           <Card className="border-primary/20 bg-gradient-to-br from-background to-primary/5">
