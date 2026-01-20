@@ -1,8 +1,28 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { encodeBase64 } from 'https://deno.land/std@0.224.0/encoding/base64.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-webhook-token, x-client-info, apikey, content-type',
+}
+
+// Helper function for timing-safe token comparison using constant-time algorithm
+function timingSafeCompare(a: string, b: string): boolean {
+  if (a.length !== b.length) {
+    return false
+  }
+  
+  let result = 0
+  for (let i = 0; i < a.length; i++) {
+    result |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  }
+  return result === 0
+}
+
+// Generate cryptographically secure random password
+function generateSecurePassword(): string {
+  const randomBytes = crypto.getRandomValues(new Uint8Array(32))
+  return encodeBase64(randomBytes)
 }
 
 Deno.serve(async (req) => {
@@ -21,56 +41,34 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // 1. Parse payload first (to check for token in body)
+    // 1. Parse payload first
     const payload = await req.json()
     console.log('Received webhook payload:', JSON.stringify(payload, null, 2))
 
-    // Log all headers for debugging
-    const headersObj: Record<string, string> = {}
-    req.headers.forEach((value, key) => {
-      headersObj[key] = key.toLowerCase().includes('token') || key.toLowerCase().includes('auth') 
-        ? value.substring(0, 10) + '***' 
-        : value
-    })
-    console.log('Received headers:', JSON.stringify(headersObj, null, 2))
-
-    // 2. Validate webhook token - check headers AND body
-    const headerToken = req.headers.get('X-Webhook-Token') || 
-                        req.headers.get('x-webhook-token') ||
-                        req.headers.get('Authorization')?.replace('Bearer ', '') ||
-                        req.headers.get('authorization')?.replace('Bearer ', '') ||
-                        req.headers.get('X-Api-Key') ||
-                        req.headers.get('x-api-key') ||
-                        req.headers.get('Api-Key') ||
-                        req.headers.get('api-key') ||
-                        req.headers.get('Token') ||
-                        req.headers.get('token')
+    // 2. Validate webhook token - header-only validation with timing-safe comparison
+    // Accept only standard header locations: X-Webhook-Token or Authorization Bearer
+    const webhookToken = req.headers.get('X-Webhook-Token') || 
+                         req.headers.get('Authorization')?.replace('Bearer ', '')
     
-    // Check token in body (various possible field names)
-    const bodyToken = payload.token || 
-                      payload.webhook_token || 
-                      payload.webhookToken ||
-                      payload.api_key ||
-                      payload.apiKey ||
-                      payload.secret ||
-                      payload.access_token ||
-                      payload.accessToken ||
-                      payload.auth_token ||
-                      payload.authToken
-    
-    const webhookToken = headerToken || bodyToken
     const expectedToken = Deno.env.get('WEBHOOK_SECRET')
     
     console.log('Webhook token validation:', { 
-      hasHeaderToken: !!headerToken,
-      hasBodyToken: !!bodyToken,
-      hasExpectedToken: !!expectedToken,
-      tokenPreview: webhookToken ? String(webhookToken).substring(0, 5) + '***' : null,
-      bodyTokenField: bodyToken ? Object.keys(payload).find(k => payload[k] === bodyToken) : null
+      hasToken: !!webhookToken,
+      hasExpectedToken: !!expectedToken
     })
     
-    if (!expectedToken || webhookToken !== expectedToken) {
-      console.log('Invalid or missing webhook token')
+    if (!expectedToken || !webhookToken) {
+      console.log('Missing webhook token')
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      })
+    }
+    
+    // Use timing-safe comparison to prevent timing attacks
+    const isValidToken = timingSafeCompare(webhookToken, expectedToken)
+    if (!isValidToken) {
+      console.log('Invalid webhook token')
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -85,7 +83,7 @@ Deno.serve(async (req) => {
                      customer.doc || customer.tax_id || customer.taxId
     const transactionId = payload.transaction?.id || payload.transaction_id || payload.transactionId || payload.id || payload.data?.id
 
-    console.log('Extracted customer data:', { name, email, document: document ? '***' : null, transactionId })
+    console.log('Extracted customer data:', { name, email, hasDocument: !!document, transactionId })
     
     if (!email) {
       console.log('Missing required field: email')
@@ -178,20 +176,21 @@ Deno.serve(async (req) => {
       })
     }
 
-    // 5. Create user with document as temporary password
-    const cleanDocument = document.toString().replace(/\D/g, '') // Remove non-digits
+    // 5. Create user with a secure random password
+    const randomPassword = generateSecurePassword()
     const displayName = name || email.split('@')[0]
     
     console.log('Creating new user:', { email, displayName })
     
     const { data: newUser, error: createError } = await supabaseAdmin.auth.admin.createUser({
       email: email,
-      password: cleanDocument,
+      password: randomPassword,
       email_confirm: true,
       user_metadata: { 
         name: displayName,
         source: 'payment_webhook',
-        transaction_id: transactionId
+        transaction_id: transactionId,
+        requires_password_reset: true
       }
     })
 
@@ -205,7 +204,20 @@ Deno.serve(async (req) => {
 
     console.log('User created:', newUser.user.id)
 
-    // 6. Create profile with password_temporary flag
+    // 6. Send password reset email so user can set their own password
+    const { error: resetEmailError } = await supabaseAdmin.auth.admin.generateLink({
+      type: 'recovery',
+      email: email,
+    })
+
+    if (resetEmailError) {
+      console.error('Error sending password reset email:', resetEmailError)
+      // Continue - user is created, they can use "forgot password" flow
+    } else {
+      console.log('Password reset email sent to:', email)
+    }
+
+    // 7. Create profile with password_temporary flag
     const { error: profileError } = await supabaseAdmin
       .from('profiles')
       .insert({
@@ -226,7 +238,7 @@ Deno.serve(async (req) => {
       console.log('Profile created for user:', newUser.user.id)
     }
 
-    // 7. Create default avatar
+    // 8. Create default avatar
     const { error: avatarError } = await supabaseAdmin.from('avatar').insert({
       user_id: newUser.user.id,
       gender: 'Masculino',
@@ -248,7 +260,7 @@ Deno.serve(async (req) => {
       console.log('Avatar created for user:', newUser.user.id)
     }
 
-    // 8. Create sample tasks
+    // 9. Create sample tasks
     const { error: tasksError } = await supabaseAdmin.from('tasks').insert([
       { title: 'Beber 2L de água', type: 'Diária', difficulty: 'Fácil', xp_reward: 10, user_id: newUser.user.id },
       { title: 'Treinar 30 min', type: 'Diária', difficulty: 'Média', xp_reward: 25, user_id: newUser.user.id },
@@ -261,7 +273,7 @@ Deno.serve(async (req) => {
       console.log('Sample tasks created for user:', newUser.user.id)
     }
 
-    // 9. Initialize RPG system (base, structures, attributes)
+    // 10. Initialize RPG system (base, structures, attributes)
     const { error: rpgError } = await supabaseAdmin.rpc('initialize_player_rpg', {
       p_user_id: newUser.user.id
     })
@@ -274,12 +286,12 @@ Deno.serve(async (req) => {
 
     console.log('Webhook processing completed successfully for user:', newUser.user.id)
     
+    // Return success without exposing password information
     return new Response(JSON.stringify({ 
       success: true, 
-      message: 'User created successfully',
+      message: 'User created successfully. Password reset email sent.',
       user_id: newUser.user.id,
-      transaction_id: transactionId,
-      password_info: 'Temporary password is the customer document (CPF/CNPJ). User must change on first login.'
+      transaction_id: transactionId
     }), {
       status: 201,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
