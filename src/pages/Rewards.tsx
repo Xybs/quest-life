@@ -41,7 +41,7 @@ export default function Rewards() {
     <div className="min-h-screen bg-background">
       <Navigation />
       
-      <main className="container mx-auto px-4 py-6 max-w-4xl">
+      <main className="container mx-auto px-4 pt-28 md:pt-24 pb-6 max-w-4xl">
         {/* Shards Balance Card */}
         <Card className="mb-6 bg-gradient-to-br from-shard/20 to-shard/5 border-shard/30">
           <CardContent className="p-6">
