@@ -98,28 +98,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { error };
     }
 
-    // Create profile after signup
+    // Create profile after signup (using upsert to handle re-registration)
     if (data.user) {
       const { error: profileError } = await supabase
         .from('profiles')
-        .insert({
+        .upsert({
           id: data.user.id,
           name: name,
           current_streak: 0,
           longest_streak: 0,
           hp: 50,
           shield_active: true, // Start with shield available
-        });
+        }, { onConflict: 'id' });
 
       if (profileError) {
         console.error('Error creating profile:', profileError.code || 'UNKNOWN_ERROR');
         return { error: profileError };
       }
 
-      // Create default avatar for user
+      // Create default avatar for user (using upsert to handle re-registration)
       const { error: avatarError } = await supabase
         .from('avatar')
-        .insert({
+        .upsert({
           user_id: data.user.id,
           gender: 'Masculino',
           base_id: 'base_m_01',
@@ -132,7 +132,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           palette_bottom: 'bottom_pal_01',
           palette_boots: 'boots_pal_01',
           background_color: '#0ea5e9',
-        });
+        }, { onConflict: 'user_id' });
 
       if (avatarError) {
         console.error('Error creating avatar:', avatarError.code || 'UNKNOWN_ERROR');

@@ -217,10 +217,10 @@ Deno.serve(async (req) => {
       console.log('Password reset email sent to:', email)
     }
 
-    // 7. Create profile with password_temporary flag
+    // 7. Create profile with password_temporary flag (using upsert to handle re-registration)
     const { error: profileError } = await supabaseAdmin
       .from('profiles')
-      .insert({
+      .upsert({
         id: newUser.user.id,
         name: displayName,
         current_streak: 0,
@@ -229,7 +229,7 @@ Deno.serve(async (req) => {
         shield_active: false,
         password_temporary: true,
         initialized: false
-      })
+      }, { onConflict: 'id' })
 
     if (profileError) {
       console.error('Error creating profile:', profileError)
@@ -238,8 +238,8 @@ Deno.serve(async (req) => {
       console.log('Profile created for user:', newUser.user.id)
     }
 
-    // 8. Create default avatar
-    const { error: avatarError } = await supabaseAdmin.from('avatar').insert({
+    // 8. Create default avatar (using upsert to handle re-registration)
+    const { error: avatarError } = await supabaseAdmin.from('avatar').upsert({
       user_id: newUser.user.id,
       gender: 'Masculino',
       base_id: 'base_m_01',
@@ -252,7 +252,7 @@ Deno.serve(async (req) => {
       palette_bottom: 'bottom_pal_01',
       palette_boots: 'boots_pal_01',
       background_color: '#0ea5e9',
-    })
+    }, { onConflict: 'user_id' })
 
     if (avatarError) {
       console.error('Error creating avatar:', avatarError)
