@@ -40,6 +40,7 @@ export interface Profile {
   blocked: boolean;
   blocked_at: string | null;
   blocked_reason: string | null;
+  is_admin: boolean;
 }
 
 export interface Goal {
