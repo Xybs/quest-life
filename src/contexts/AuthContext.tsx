@@ -8,6 +8,7 @@ interface AuthContextType {
   session: Session | null;
   profile: Profile | null;
   loading: boolean;
+  isAdmin: boolean;
   signUp: (email: string, password: string, name: string) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
@@ -188,12 +189,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setProfile(null);
   };
 
+  const isAdmin = profile?.is_admin ?? false;
+
   return (
     <AuthContext.Provider value={{
       user,
       session,
       profile,
       loading,
+      isAdmin,
       signUp,
       signIn,
       signOut,

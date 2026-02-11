@@ -77,23 +77,28 @@ export const STRUCTURE_INFO = {
 export const BASE_LEVEL_INFO = {
   1: {
     name: 'Acampamento Improvisado',
-    description: 'Um abrigo simples para começar sua jornada'
+    description: 'Um abrigo simples para começar sua jornada',
+    bonus: null
   },
   2: {
     name: 'Acampamento Básico',
-    description: 'Estruturas básicas e mais conforto'
+    description: 'Estruturas básicas e mais conforto',
+    bonus: '+10% Fragmentos'
   },
   3: {
     name: 'Acampamento Estabelecido',
-    description: 'Uma base organizada com suprimentos'
+    description: 'Uma base organizada com suprimentos',
+    bonus: '+20% Fragmentos'
   },
   4: {
     name: 'Posto Avançado',
-    description: 'Estrutura permanente com oficina'
+    description: 'Estrutura permanente com oficina',
+    bonus: '+30% Fragmentos'
   },
   5: {
     name: 'Fortaleza',
-    description: 'Base completa com todas as facilidades'
+    description: 'Base completa com todas as facilidades',
+    bonus: '+40% Fragmentos'
   }
 } as const;
 

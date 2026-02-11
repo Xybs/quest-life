@@ -128,12 +128,34 @@ export default function BasePage() {
                 <CardContent className="text-sm text-muted-foreground space-y-2">
                   <p>
                     Sua base evolui conforme você mantém seu streak e aumenta de nível.
+                    Cada nível aumenta seu ganho de fragmentos!
                   </p>
-                  <ul className="list-disc list-inside space-y-1 mt-3">
-                    <li><strong>Nível 2:</strong> Streak de 7 dias</li>
-                    <li><strong>Nível 3:</strong> Streak de 21 dias</li>
-                    <li><strong>Nível 4:</strong> Streak de 45 dias + Nível 10</li>
-                    <li><strong>Nível 5:</strong> Streak de 90 dias + Nível 20</li>
+
+                  {/* Current bonus display */}
+                  {base && base.level > 1 && (
+                    <div className="mt-3 p-3 bg-accent/10 rounded-lg border border-accent/20">
+                      <p className="text-accent font-medium text-center">
+                        Bônus atual: {BASE_LEVEL_INFO[base.level as keyof typeof BASE_LEVEL_INFO].bonus}
+                      </p>
+                    </div>
+                  )}
+
+                  <ul className="list-none space-y-2 mt-3">
+                    <li className={base?.level === 1 ? 'text-foreground font-medium' : ''}>
+                      <strong>Nível 1:</strong> Início da jornada
+                    </li>
+                    <li className={base?.level === 2 ? 'text-foreground font-medium' : ''}>
+                      <strong>Nível 2:</strong> Streak 7 dias → <span className="text-accent">+10% Fragmentos</span>
+                    </li>
+                    <li className={base?.level === 3 ? 'text-foreground font-medium' : ''}>
+                      <strong>Nível 3:</strong> Streak 21 dias → <span className="text-accent">+20% Fragmentos</span>
+                    </li>
+                    <li className={base?.level === 4 ? 'text-foreground font-medium' : ''}>
+                      <strong>Nível 4:</strong> Streak 45 dias + Nível 10 → <span className="text-accent">+30% Fragmentos</span>
+                    </li>
+                    <li className={base?.level === 5 ? 'text-foreground font-medium' : ''}>
+                      <strong>Nível 5:</strong> Streak 90 dias + Nível 20 → <span className="text-accent">+40% Fragmentos</span>
+                    </li>
                   </ul>
                 </CardContent>
               </Card>

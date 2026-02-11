@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { MentorProvider } from "@/components/mentor";
+import { AdminDrawer } from "@/components/AdminDrawer";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import ChangePassword from "./pages/ChangePassword";
@@ -41,6 +42,7 @@ const App = () => (
               <Route path="/ajuda" element={<ProtectedRoute><Help /></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            <AdminDrawer />
           </MentorProvider>
         </BrowserRouter>
       </TooltipProvider>
