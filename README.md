@@ -1,73 +1,83 @@
-# Welcome to your Lovable project
+# QuestLife
 
-## Project info
+A gamified productivity app that turns your daily tasks into an RPG adventure.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Tech Stack
 
-## How can I edit this code?
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, shadcn/ui
+- **Backend:** Supabase (PostgreSQL, Auth, Edge Functions)
 
-There are several ways of editing your application.
+## Prerequisites
 
-**Use Lovable**
+- [Node.js](https://nodejs.org/) (v20+)
+- [Supabase CLI](https://supabase.com/docs/guides/cli)
+- [Docker](https://www.docker.com/) (required by Supabase CLI)
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Quick Start
 
-Changes made via Lovable will be committed automatically to this repo.
+```bash
+# Install dependencies
+make install
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+# Start all services (Supabase + frontend)
+make start
 ```
 
-**Edit a file directly in GitHub**
+Open http://localhost:5173
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Admin Credentials
 
-**Use GitHub Codespaces**
+```
+Email:    admin@questlife.local
+Password: admin123
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Available Commands
 
-## What technologies are used for this project?
+| Command | Description |
+|---------|-------------|
+| `make install` | Install npm dependencies |
+| `make start` | Start Supabase + frontend dev server |
+| `make stop` | Stop all services |
+| `make supabase` | Start Supabase only |
+| `make frontend` | Start frontend only |
+| `make build` | Build for production (outputs to ./dist) |
+| `make reset` | Reset database with migrations + seed data |
+| `make status` | Show status of all services |
+| `make logs` | Show Supabase logs |
+| `make lint` | Run ESLint |
+| `make test` | Run tests |
 
-This project is built with:
+## Service URLs
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+| Service | URL |
+|---------|-----|
+| Frontend | http://localhost:5173 |
+| Supabase API | http://localhost:54321 |
+| Supabase Studio | http://localhost:54323 |
+| Inbucket (email) | http://localhost:54324 |
+| PostgreSQL | localhost:54322 |
 
-## How can I deploy this project?
+## Project Structure
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+```
+quest-life/
+├── src/                # React frontend source
+├── supabase/
+│   ├── migrations/     # Database migrations
+│   ├── functions/      # Edge functions
+│   ├── seed.sql        # Development seed data
+│   └── config.toml     # Supabase configuration
+├── public/             # Static assets
+├── dist/               # Production build output
+└── Makefile            # Development commands
+```
 
-## Can I connect a custom domain to my Lovable project?
+## Development Workflow
 
-Yes, you can!
+1. Make changes to the frontend in `src/`
+2. Database changes go in `supabase/migrations/`
+3. Run `make reset` to apply migrations and reseed
+4. Run `make build` to create production build
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+For detailed setup instructions, troubleshooting, and architecture details, see [docs/LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md).
